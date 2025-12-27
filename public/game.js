@@ -52,20 +52,31 @@ let sounds = {};
 
 // 게임 초기화
 function init() {
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:54',message:'init() called',data:{threejsExists:typeof THREE!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H3'})}).catch(()=>{});
+    // #endregion
+    
     console.log('🎮 게임 초기화 시작...');
     
-    initAudio();
-    initWeaponAudio();
-    initScene();
-    initRenderer();
-    initCamera();
-    initLighting();
-    initMap();
-    initPhysics();
-    initPremiumSystems();
-    initUI();
-    initNetwork();
-    initControls();
+    try {
+        initAudio();
+        initWeaponAudio();
+        initScene();
+        initRenderer();
+        initCamera();
+        initLighting();
+        initMap();
+        initPhysics();
+        initPremiumSystems();
+        initUI();
+        initNetwork();
+        initControls();
+    } catch (error) {
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:71',message:'Error during init steps',data:{error:error.message,stack:error.stack},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H6'})}).catch(()=>{});
+        // #endregion
+        throw error;
+    }
     
     // scene을 전역으로 설정 (3D 애니메이션용)
     if (typeof window !== 'undefined') {
@@ -84,7 +95,15 @@ function init() {
     }
     
     // 게임 루프 시작
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:87',message:'Before animate() call',data:{sceneExists:!!scene,cameraExists:!!camera,rendererExists:!!renderer},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+    // #endregion
+    
     animate();
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:90',message:'After animate() call',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+    // #endregion
     
     // 로딩 화면 숨기기
     const loadingElement = document.getElementById('loading');
@@ -93,6 +112,10 @@ function init() {
     }
     
     console.log('✅ 게임 초기화 완료!');
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:99',message:'init() completed',data:{sceneExists:!!scene,cameraExists:!!camera,rendererExists:!!renderer},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H3'})}).catch(()=>{});
+    // #endregion
 }
 
 // ==================== 프리미엄 시스템 초기화 ====================
@@ -233,6 +256,10 @@ function createFootstepSound() {
 
 // ==================== 씬 초기화 ====================
 function initScene() {
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:258',message:'initScene() entry',data:{threejsExists:typeof THREE!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2'})}).catch(()=>{});
+    // #endregion
+    
     scene = new THREE.Scene();
     
     // 전역으로 scene 노출 (재장전 애니메이션 등에서 사용)
@@ -240,22 +267,84 @@ function initScene() {
         window.scene = scene;
     }
     
-    // 하늘 박스 추가
-    const skyGeometry = new THREE.SphereGeometry(500, 32, 32);
-    const skyMaterial = new THREE.MeshBasicMaterial({
-        color: 0x87CEEB,
+    // 고퀄리티 하늘 박스 - 더 선명한 하늘색과 그라데이션
+    const skyGeometry = new THREE.SphereGeometry(600, 64, 64); // 더 큰 반경과 더 많은 세그먼트
+    
+    // 하늘색 그라데이션 셰이더 머티리얼
+    const skyMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+            topColor: { value: new THREE.Color(0x87CEEB) },    // 밝은 하늘색
+            bottomColor: { value: new THREE.Color(0xE0F6FF) }, // 더 밝은 하늘색
+            horizonColor: { value: new THREE.Color(0xADD8E6) }, // 지평선 색
+            offset: { value: 10 },
+            exponent: { value: 0.5 }
+        },
+        vertexShader: `
+            varying vec3 vWorldPosition;
+            void main() {
+                vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                vWorldPosition = worldPosition.xyz;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `,
+        fragmentShader: `
+            uniform vec3 topColor;
+            uniform vec3 bottomColor;
+            uniform vec3 horizonColor;
+            uniform float offset;
+            uniform float exponent;
+            varying vec3 vWorldPosition;
+            
+            void main() {
+                float h = normalize(vWorldPosition + offset).y;
+                vec3 color;
+                if (h > 0.0) {
+                    color = mix(horizonColor, topColor, pow(h, exponent));
+                } else {
+                    color = mix(horizonColor, bottomColor, pow(-h, exponent));
+                }
+                gl_FragColor = vec4(color, 1.0);
+            }
+        `,
         side: THREE.BackSide
     });
     const sky = new THREE.Mesh(skyGeometry, skyMaterial);
     scene.add(sky);
     
-    // 안개
-    scene.fog = new THREE.Fog(0x87CEEB, 200, 500);
+    // 고품질 안개 효과
+    scene.fog = new THREE.FogExp2(0x87CEEB, 0.0005); // 더 자연스러운 안개
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:277',message:'Scene created',data:{childrenCount:scene.children.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2'})}).catch(()=>{});
+    // #endregion
 }
 
 // ==================== 렌더러 초기화 ====================
 function initRenderer() {
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:257',message:'initRenderer() entry',data:{threejsExists:typeof THREE!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H1,H2'})}).catch(()=>{});
+    // #endregion
+    
     const canvas = document.getElementById('gameCanvas');
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:260',message:'Canvas element lookup',data:{canvasFound:!!canvas,threejsExists:typeof THREE!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H1'})}).catch(()=>{});
+    // #endregion
+    
+    if (!canvas) {
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:264',message:'Canvas not found error',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H1'})}).catch(()=>{});
+        // #endregion
+        throw new Error('Canvas element not found');
+    }
+    
+    if (typeof THREE === 'undefined') {
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:270',message:'Three.js not loaded error',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2'})}).catch(()=>{});
+        // #endregion
+        throw new Error('Three.js library not loaded');
+    }
+    
     renderer = new THREE.WebGLRenderer({
         canvas: canvas,
         antialias: true,
@@ -268,10 +357,18 @@ function initRenderer() {
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:285',message:'Renderer created successfully',data:{width:window.innerWidth,height:window.innerHeight},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H1,H2'})}).catch(()=>{});
+    // #endregion
 }
 
 // ==================== 카메라 초기화 ====================
 function initCamera() {
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:324',message:'initCamera() entry',data:{threejsExists:typeof THREE!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2'})}).catch(()=>{});
+    // #endregion
+    
     camera = new THREE.PerspectiveCamera(
         75,
         window.innerWidth / window.innerHeight,
@@ -279,6 +376,10 @@ function initCamera() {
         1000
     );
     camera.position.set(0, 1.8, 0);
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:333',message:'Camera created',data:{position:{x:camera.position.x,y:camera.position.y,z:camera.position.z}},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2'})}).catch(()=>{});
+    // #endregion
 }
 
 // ==================== 조명 초기화 ====================
@@ -314,66 +415,165 @@ function initLighting() {
 
 // ==================== 맵 초기화 ====================
 function initMap() {
-    // 지면
-    const groundSize = 200;
-    const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, 50, 50);
+    // 고퀄리티 지면 - 더 큰 맵과 더 많은 세그먼트
+    const groundSize = 400; // 맵 크기 증가
+    const segments = 200; // 고해상도 지형 (세밀한 디테일)
+    const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, segments, segments);
     
-    // 간단한 노이즈 텍스처 생성
+    // 약간의 높이 변화를 위한 버텍스 조정 (자연스러운 지형)
+    const vertices = groundGeometry.attributes.position.array;
+    for (let i = 0; i < vertices.length; i += 3) {
+        const x = vertices[i];
+        const z = vertices[i + 2];
+        // 부드러운 지형 변화 (작은 언덕과 계곡)
+        const height = Math.sin(x * 0.02) * Math.cos(z * 0.02) * 0.5 +
+                      Math.sin(x * 0.05) * Math.cos(z * 0.05) * 0.2 +
+                      Math.random() * 0.1;
+        vertices[i + 1] = height; // Y 축 높이
+    }
+    groundGeometry.attributes.position.needsUpdate = true;
+    groundGeometry.computeVertexNormals(); // 정상 벡터 재계산 (조명 효과 향상)
+    
+    // 고퀄리티 잔디 텍스처 생성
     const groundTexture = createGroundTexture();
+    
+    // 노멀맵 생성 (3D 효과)
+    const normalMap = createNormalMap(2048);
+    
+    // 고품질 잔디 재질
     const groundMaterial = new THREE.MeshStandardMaterial({
         map: groundTexture,
+        normalMap: normalMap,
         color: 0x7cb342,
-        roughness: 0.8,
-        metalness: 0.1
+        roughness: 0.9,
+        metalness: 0.0,
+        aoMapIntensity: 0.5,
+        envMapIntensity: 1.0
     });
     
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
+    ground.castShadow = false;
     ground.userData.isGround = true;
     scene.add(ground);
     
     // 물리 엔진에 지면 추가
     if (typeof physicsEngine !== 'undefined' && physicsEngine) {
         physicsEngine.createStaticBody(ground, {
-            friction: 0.9,
+            friction: 0.95,
             restitution: 0
         });
     }
-    
-    // 그리드 헬퍼 (개발용, 나중에 제거 가능)
-    // const gridHelper = new THREE.GridHelper(groundSize, 20, 0x444444, 0x222222);
-    // scene.add(gridHelper);
 }
 
-function createGroundTexture() {
+// 노멀맵 생성 (3D 효과를 위한)
+function createNormalMap(size = 1024) {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = size;
+    canvas.height = size;
     const ctx = canvas.getContext('2d');
     
-    // 간단한 잔디 패턴
-    const gradient = ctx.createLinearGradient(0, 0, 512, 512);
-    gradient.addColorStop(0, '#8bc34a');
-    gradient.addColorStop(0.5, '#7cb342');
-    gradient.addColorStop(1, '#689f38');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 512, 512);
-    
-    // 노이즈 추가
-    const imageData = ctx.getImageData(0, 0, 512, 512);
-    for (let i = 0; i < imageData.data.length; i += 4) {
-        const noise = Math.random() * 20 - 10;
-        imageData.data[i] = Math.max(0, Math.min(255, imageData.data[i] + noise));
-        imageData.data[i + 1] = Math.max(0, Math.min(255, imageData.data[i + 1] + noise));
-        imageData.data[i + 2] = Math.max(0, Math.min(255, imageData.data[i + 2] + noise));
+    // 기본 노멀맵 (약간의 불규칙성)
+    const imageData = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const nx = (Math.random() * 2 - 1) * 0.3;
+            const ny = (Math.random() * 2 - 1) * 0.3;
+            const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            
+            // 노멀맵 형식: R = (nx + 1) * 0.5, G = (ny + 1) * 0.5, B = (nz + 1) * 0.5
+            imageData.data[idx] = Math.floor((nx + 1) * 127.5);     // R
+            imageData.data[idx + 1] = Math.floor((ny + 1) * 127.5); // G
+            imageData.data[idx + 2] = Math.floor((nz + 1) * 127.5); // B
+            imageData.data[idx + 3] = 255;                           // A
+        }
     }
     ctx.putImageData(imageData, 0, 0);
     
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(10, 10);
+    texture.repeat.set(8, 8);
+    return texture;
+}
+
+function createGroundTexture() {
+    const canvas = document.createElement('canvas');
+    // 고해상도 텍스처 (2048x2048)
+    canvas.width = 2048;
+    canvas.height = 2048;
+    const ctx = canvas.getContext('2d');
+    
+    // 고퀄리티 잔디 베이스 그라데이션
+    const gradient1 = ctx.createRadialGradient(1024, 1024, 0, 1024, 1024, 1024);
+    gradient1.addColorStop(0, '#7cb342');  // 밝은 잔디색
+    gradient1.addColorStop(0.3, '#689f38'); // 중간 잔디색
+    gradient1.addColorStop(0.6, '#558b2f'); // 어두운 잔디색
+    gradient1.addColorStop(1, '#33691e');   // 매우 어두운 잔디색
+    ctx.fillStyle = gradient1;
+    ctx.fillRect(0, 0, 2048, 2048);
+    
+    // 추가 잔디 패턴 (다양한 그린 톤)
+    for (let i = 0; i < 50; i++) {
+        const x = Math.random() * 2048;
+        const y = Math.random() * 2048;
+        const radius = 30 + Math.random() * 40;
+        const gradient2 = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        gradient2.addColorStop(0, `rgba(${100 + Math.random() * 40}, ${140 + Math.random() * 40}, ${40 + Math.random() * 30}, 0.6)`);
+        gradient2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = gradient2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // 잔디 섬유 패턴 (세밀한 디테일)
+    ctx.strokeStyle = 'rgba(76, 175, 80, 0.3)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 500; i++) {
+        const x1 = Math.random() * 2048;
+        const y1 = Math.random() * 2048;
+        const length = 5 + Math.random() * 15;
+        const angle = Math.random() * Math.PI * 2;
+        const x2 = x1 + Math.cos(angle) * length;
+        const y2 = y1 + Math.sin(angle) * length;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    }
+    
+    // 고급 노이즈 패턴 (퍼린 노이즈)
+    const imageData = ctx.getImageData(0, 0, 2048, 2048);
+    for (let y = 0; y < 2048; y++) {
+        for (let x = 0; x < 2048; x++) {
+            const idx = (y * 2048 + x) * 4;
+            // 부드러운 노이즈
+            const noise = (Math.random() * 30 - 15) * (1 - (Math.abs(x - 1024) + Math.abs(y - 1024)) / 2048);
+            imageData.data[idx] = Math.max(0, Math.min(255, imageData.data[idx] + noise * 0.5)); // R
+            imageData.data[idx + 1] = Math.max(0, Math.min(255, imageData.data[idx + 1] + noise * 0.7)); // G (녹색 강조)
+            imageData.data[idx + 2] = Math.max(0, Math.min(255, imageData.data[idx + 2] + noise * 0.3)); // B
+        }
+    }
+    ctx.putImageData(imageData, 0, 0);
+    
+    // 명도/대비 조정을 위한 추가 레이어
+    const overlayGradient = ctx.createLinearGradient(0, 0, 2048, 2048);
+    overlayGradient.addColorStop(0, 'rgba(124, 179, 66, 0.1)');
+    overlayGradient.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+    overlayGradient.addColorStop(1, 'rgba(86, 139, 47, 0.15)');
+    ctx.fillStyle = overlayGradient;
+    ctx.fillRect(0, 0, 2048, 2048);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(8, 8);
+    texture.anisotropy = 16; // 고품질 필터링
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     return texture;
 }
 
@@ -382,35 +582,125 @@ function createObstacles(obstaclesData) {
     obstacles = [];
     
     obstaclesData.forEach(obs => {
+        let geometry, material, mesh;
+        
         if (obs.type === 'box') {
-            const geometry = new THREE.BoxGeometry(
+            geometry = new THREE.BoxGeometry(
                 obs.size.width,
                 obs.size.height,
                 obs.size.depth
             );
             
-            // 벽 텍스처
-            const material = new THREE.MeshStandardMaterial({
-                color: 0x8b4513,
-                roughness: 0.9,
+            // 구조물 타입별 재질
+            let color = 0x8b4513; // 기본 갈색
+            let roughness = 0.9;
+            let metalness = 0.1;
+            
+            switch(obs.structType) {
+                case 'bomb_site':
+                    color = 0xa0522d;
+                    roughness = 0.8;
+                    break;
+                case 'base':
+                    color = 0x696969;
+                    roughness = 0.7;
+                    metalness = 0.2;
+                    break;
+                case 'sniper_tower':
+                    color = 0x708090;
+                    roughness = 0.6;
+                    metalness = 0.3;
+                    break;
+                case 'watchtower':
+                case 'watchtower_platform':
+                    color = 0x556b2f;
+                    roughness = 0.85;
+                    break;
+                case 'rock':
+                    color = 0x555555;
+                    roughness = 1.0;
+                    metalness = 0.0;
+                    break;
+                case 'stair':
+                    color = 0x654321;
+                    roughness = 0.95;
+                    break;
+                case 'barrel':
+                    color = 0x2f4f4f;
+                    roughness = 0.7;
+                    metalness = 0.4;
+                    break;
+                case 'pillar':
+                    color = 0x8b7355;
+                    roughness = 0.8;
+                    break;
+                case 'building':
+                    color = 0x696969;
+                    roughness = 0.75;
+                    break;
+                default:
+                    color = 0x8b4513;
+            }
+            
+            material = new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: roughness,
+                metalness: metalness
+            });
+            
+            mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(obs.position.x, obs.position.y, obs.position.z);
+            
+            // 회전 설정
+            if (obs.rotation) {
+                mesh.rotation.set(obs.rotation.x || 0, obs.rotation.y || 0, obs.rotation.z || 0);
+            }
+            
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData.isObstacle = true;
+            mesh.userData.structType = obs.structType;
+            scene.add(mesh);
+            obstacles.push(mesh);
+            
+        } else if (obs.type === 'cylinder') {
+            geometry = new THREE.CylinderGeometry(
+                obs.size.radius,
+                obs.size.radius,
+                obs.size.height,
+                16 // 세그먼트 수
+            );
+            
+            // 기둥/나무 재질
+            let color = 0x8b7355;
+            if (obs.structType === 'watchtower') {
+                color = 0x708090;
+            } else if (obs.structType === 'pillar') {
+                color = 0x8b7355;
+            }
+            
+            material = new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: 0.8,
                 metalness: 0.1
             });
             
-            const mesh = new THREE.Mesh(geometry, material);
+            mesh = new THREE.Mesh(geometry, material);
             mesh.position.set(obs.position.x, obs.position.y, obs.position.z);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             mesh.userData.isObstacle = true;
+            mesh.userData.structType = obs.structType;
             scene.add(mesh);
             obstacles.push(mesh);
-            
-            // 물리 엔진에 정적 바디 추가
-            if (typeof physicsEngine !== 'undefined' && physicsEngine) {
-                physicsEngine.createStaticBody(mesh, {
-                    friction: 0.8,
-                    restitution: 0.1
-                });
-            }
+        }
+        
+        // 물리 엔진에 정적 바디 추가
+        if (mesh && typeof physicsEngine !== 'undefined' && physicsEngine) {
+            physicsEngine.createStaticBody(mesh, {
+                friction: 0.8,
+                restitution: 0.1
+            });
         }
     });
 }
@@ -486,22 +776,49 @@ function createMinimap() {
 
 // ==================== 네트워크 초기화 ====================
 function initNetwork() {
+    // #region agent log
+    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:488',message:'initNetwork() entry',data:{ioExists:typeof io!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+    // #endregion
+    
     try {
+        if (typeof io === 'undefined') {
+            // #region agent log
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:492',message:'Socket.io not loaded',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+            // #endregion
+            throw new Error('Socket.io library not loaded');
+        }
+        
         socket = io();
+        
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:496',message:'socket.io() called',data:{socketCreated:!!socket},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+        // #endregion
         
         socket.on('connect', () => {
             console.log('✅ 서버에 연결되었습니다');
+            // #region agent log
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:500',message:'Socket connected',data:{socketId:socket.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+            // #endregion
         });
         
         socket.on('disconnect', () => {
             console.warn('⚠️ 서버와 연결이 끊어졌습니다');
+            // #region agent log
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:506',message:'Socket disconnected',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+            // #endregion
         });
         
         socket.on('connect_error', (error) => {
             console.error('❌ 서버 연결 오류:', error);
+            // #region agent log
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:510',message:'Socket connect error',data:{error:error.message},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+            // #endregion
         });
     } catch (error) {
         console.error('❌ 네트워크 초기화 오류:', error);
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:515',message:'initNetwork() error',data:{error:error.message,stack:error.stack},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'})}).catch(()=>{});
+        // #endregion
         return; // socket이 없으면 나머지 코드 실행 중단
     }
     
@@ -698,13 +1015,35 @@ function initNetwork() {
     socket.on('playerMoved', (data) => {
         if (players[data.id]) {
             const player = players[data.id];
-            // 보간을 위한 타겟 위치 저장
+            // 향상된 인터폴레이션을 위한 업데이트 추가
+            if (typeof addPlayerUpdate === 'function') {
+                const position = new THREE.Vector3(
+                    data.position.x,
+                    data.position.y || 0,
+                    data.position.z
+                );
+                addPlayerUpdate(data.id, position, data.rotation.y, data.timestamp || Date.now());
+            }
+            
+            // 기존 호환성 유지
             player.targetPosition = new THREE.Vector3(
                 data.position.x,
-                data.position.y,
+                data.position.y || 0,
                 data.position.z
             );
             player.targetRotation = data.rotation.y;
+        }
+    });
+    
+    // 서버 위치 확인 (서버 권한)
+    socket.on('playerPositionConfirmed', (data) => {
+        if (typeof applyServerCorrection === 'function' && camera) {
+            const serverPos = new THREE.Vector3(
+                data.position.x,
+                data.position.y + 1.8, // 카메라 높이 보정
+                data.position.z
+            );
+            applyServerCorrection(serverPos, data.rotation.y);
         }
     });
     
@@ -1680,6 +2019,9 @@ function shoot() {
     const hitY = camera.position.y; // 기본값
     
     if (typeof socket.emit === 'function') {
+        // 클라이언트 시간 (지연 보정용)
+        const clientTime = typeof getServerTime === 'function' ? getServerTime() : Date.now();
+        
         socket.emit('shoot', {
             position: {
                 x: camera.position.x || 0,
@@ -1693,7 +2035,8 @@ function shoot() {
             },
             hitY: hitY,
             weapon: weaponKey,
-            csBalance: csBalance
+            csBalance: csBalance,
+            clientTime: clientTime // 지연 보정용
         });
     }
     
@@ -1927,6 +2270,17 @@ function updatePlayerMovement(deltaTime) {
         }
     }
     
+    // 클라이언트 사이드 예측 상태 저장
+    if (typeof savePredictionState === 'function') {
+        savePredictionState();
+    }
+    
+    // 예측 위치 저장
+    if (typeof ClientPrediction !== 'undefined') {
+        ClientPrediction.predictedPosition = camera.position.clone();
+        ClientPrediction.predictedRotation = camera.quaternion.clone();
+    }
+    
     // 서버에 위치 전송 (제한적 빈도로)
     const now = Date.now();
     if (now - lastNetworkUpdate > 50 && socket) { // 20Hz
@@ -1949,7 +2303,8 @@ function updatePlayerMovement(deltaTime) {
                 z: moveDirection.z / (deltaTime || 0.016)
             },
             running: keys['ShiftLeft'],
-            onGround: playerState.onGround
+            onGround: playerState.onGround,
+            clientTime: now // 지연 보정용
         });
     }
 }
@@ -2017,6 +2372,13 @@ function updateBullets(deltaTime) {
 }
 
 function updateOtherPlayers(deltaTime) {
+    // 향상된 멀티플레이어 시스템 사용 (있는 경우)
+    if (typeof updateOtherPlayersEnhanced === 'function') {
+        updateOtherPlayersEnhanced(deltaTime);
+        return;
+    }
+    
+    // 기본 시스템 (폴백)
     Object.values(players).forEach(player => {
         if (player.targetPosition) {
             // 부드러운 보간
@@ -2206,11 +2568,24 @@ function hideDeathScreen() {
 // ==================== 애니메이션 루프 ====================
 let lastTime = performance.now();
 
+let animateCallCount = 0;
 function animate() {
     requestAnimationFrame(animate);
+    animateCallCount++;
+    
+    // #region agent log
+    if (animateCallCount <= 3 || animateCallCount % 60 === 0) {
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2211',message:'animate() called',data:{callCount:animateCallCount,sceneExists:!!scene,cameraExists:!!camera,rendererExists:!!renderer},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+    }
+    // #endregion
     
     // 안전 체크: 필수 요소들이 초기화되었는지 확인
     if (!scene || !camera || !renderer) {
+        // #region agent log
+        if (animateCallCount <= 3) {
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2216',message:'animate() early return - missing components',data:{sceneExists:!!scene,cameraExists:!!camera,rendererExists:!!renderer},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+        }
+        // #endregion
         return;
     }
     
@@ -2256,12 +2631,31 @@ function animate() {
     // 고급 렌더링 (안전 체크 포함)
     try {
         if (advancedRenderer && typeof advancedRenderer.render === 'function') {
+            // #region agent log
+            if (animateCallCount <= 3) {
+                fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2259',message:'Using advancedRenderer.render()',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+            }
+            // #endregion
             advancedRenderer.render();
         } else if (renderer && scene && camera) {
+            // #region agent log
+            if (animateCallCount <= 3) {
+                fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2261',message:'Using renderer.render()',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+            }
+            // #endregion
             renderer.render(scene, camera);
+        } else {
+            // #region agent log
+            if (animateCallCount <= 3) {
+                fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2264',message:'No render path available',data:{advancedRendererExists:!!advancedRenderer,rendererExists:!!renderer,sceneExists:!!scene,cameraExists:!!camera},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+            }
+            // #endregion
         }
     } catch (error) {
         console.error('렌더링 오류:', error);
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'game.js:2268',message:'Render error caught',data:{error:error.message},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H4'})}).catch(()=>{});
+        // #endregion
     }
 }
 

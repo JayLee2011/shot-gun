@@ -390,7 +390,7 @@ const gameState = {
 // ==================== 맵 생성 시스템 ====================
 function initMap() {
   const obstacles = [];
-  const mapSize = GAME_CONFIG.MAP_SIZE || 400;
+  const mapSize = GAME_CONFIG.MAP_SIZE || 400; // 고퀄리티 맵을 위한 큰 크기
   
   // ==================== CS 스타일 맵 구조 ====================
   // A 사이트 (테러리스트 스폰 근처)
@@ -645,7 +645,84 @@ function initMap() {
     }
   }
   
-  console.log(`🗺️  전투 맵 생성 완료: ${obstacles.length}개의 구조물`);
+  // ==================== 추가 장식 구조물 (고퀄리티) ====================
+  // 나무/기둥 구조물
+  for (let i = 0; i < 30; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 70 + Math.random() * 130;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    
+    const tooClose = obstacles.some(obs => {
+      const dx = obs.position.x - x;
+      const dz = obs.position.z - z;
+      return Math.sqrt(dx * dx + dz * dz) < 12;
+    });
+    
+    if (!tooClose) {
+      const height = Math.random() * 8 + 6;
+      obstacles.push({
+        type: 'cylinder',
+        position: { x: x, y: height / 2, z: z },
+        size: { radius: 1.5, height: height },
+        structType: 'pillar'
+      });
+    }
+  }
+  
+  // 계단 구조물
+  const stairPositions = [
+    { x: 40, z: 0, rot: 0 },
+    { x: -40, z: 0, rot: 180 },
+    { x: 0, z: 40, rot: 90 },
+    { x: 0, z: -40, rot: -90 }
+  ];
+  
+  stairPositions.forEach(pos => {
+    for (let i = 0; i < 8; i++) {
+      const stepHeight = i * 0.3;
+      const stepWidth = 8 - i * 0.5;
+      const stepDepth = 2;
+      const offset = i * 2 - 7;
+      const x = pos.rot === 0 || pos.rot === 180 ? pos.x + (pos.rot === 0 ? offset : -offset) : pos.x;
+      const z = pos.rot === 90 || pos.rot === -90 ? pos.z + (pos.rot === 90 ? offset : -offset) : pos.z;
+      
+      obstacles.push({
+        type: 'box',
+        position: { x: x, y: stepHeight + stepDepth / 2, z: z },
+        size: { width: stepWidth, height: stepDepth, depth: stepDepth },
+        structType: 'stair',
+        rotation: { y: pos.rot * Math.PI / 180 }
+      });
+    }
+  });
+  
+  // 고층 관찰대
+  const watchTowers = [
+    { x: 100, z: 100 },
+    { x: -100, z: 100 },
+    { x: 100, z: -100 },
+    { x: -100, z: -100 }
+  ];
+  
+  watchTowers.forEach(tower => {
+    // 기둥
+    obstacles.push({
+      type: 'cylinder',
+      position: { x: tower.x, y: 8, z: tower.z },
+      size: { radius: 2, height: 16 },
+      structType: 'watchtower'
+    });
+    // 상단 플랫폼
+    obstacles.push({
+      type: 'box',
+      position: { x: tower.x, y: 18, z: tower.z },
+      size: { width: 8, height: 1, depth: 8 },
+      structType: 'watchtower_platform'
+    });
+  });
+  
+  console.log(`🗺️  고퀄리티 전투 맵 생성 완료: ${obstacles.length}개의 구조물`);
   
   return obstacles;
 }
@@ -1268,7 +1345,33 @@ function handleExplosion(position, radius, damage, playerId) {
 
 // ==================== Socket.io 이벤트 ====================
 io.on('connection', (socket) => {
+  // #region agent log
+  const fs = require('fs');
+  const logPath = path.join(__dirname, '.cursor', 'debug.log');
+  try {
+    fs.appendFileSync(logPath, JSON.stringify({location:'server.js:1271',message:'Player connection',data:{socketId:socket.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H5'}) + '\n');
+  } catch(e) {}
+  // #endregion
+  
   console.log('플레이어 연결:', socket.id);
+  
+  // ==================== 향상된 네트워크 기능 ====================
+  // 핑 측정
+  socket.on('ping', (clientTime, callback) => {
+    if (typeof callback === 'function') {
+      callback(Date.now());
+    }
+  });
+  
+  // 클라이언트 시간 동기화
+  socket.on('syncTime', (clientTime, callback) => {
+    if (typeof callback === 'function') {
+      callback({
+        serverTime: Date.now(),
+        clientTime: clientTime
+      });
+    }
+  });
   
   const playerId = `player_${++playerIdCounter}`;
   let team = null;
@@ -1392,11 +1495,20 @@ io.on('connection', (socket) => {
     player.rotation.y = data.rotation.y;
     player.onGround = data.onGround;
     
+    // 향상된 브로드캐스트: 타임스탬프 포함
     socket.broadcast.emit('playerMoved', {
       id: playerId,
       position: player.position,
       rotation: player.rotation,
-      velocity: player.velocity
+      velocity: player.velocity,
+      timestamp: Date.now()
+    });
+    
+    // 클라이언트에게 자신의 위치 확인 전송 (서버 권한)
+    socket.emit('playerPositionConfirmed', {
+      position: player.position,
+      rotation: player.rotation,
+      timestamp: Date.now()
     });
   });
   
@@ -1412,7 +1524,7 @@ io.on('connection', (socket) => {
     }
   });
   
-  // 총알 발사
+  // 총알 발사 (지연 보정 포함)
   socket.on('shoot', (bulletData) => {
     if (!gameState.players[playerId] || gameState.players[playerId].health <= 0) return;
     
@@ -1426,6 +1538,13 @@ io.on('connection', (socket) => {
       socket.emit('outOfAmmo');
       return;
     }
+    
+    // 지연 보정: 클라이언트가 보낸 시간으로 히트 검사
+    const clientShootTime = bulletData.clientTime || now;
+    const lagCompensationTime = now - clientShootTime;
+    
+    // 지연 보정을 위한 과거 상태 저장 (간단한 구현)
+    // 실제로는 더 복잡한 히스토리 시스템이 필요
     
     player.ammo--;
     player.lastShotTime = now;

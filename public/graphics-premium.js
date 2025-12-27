@@ -88,17 +88,18 @@ class PremiumGraphics {
         }
     }
     
-    // 스카이박스 생성
+    // 고퀄리티 스카이박스 생성 - 선명한 하늘색
     createSkybox() {
-        const skyGeometry = new THREE.SphereGeometry(500, 32, 32);
+        const skyGeometry = new THREE.SphereGeometry(600, 64, 64); // 더 큰 반경과 고해상도
         
-        // 그라데이션 스카이 재질
+        // 향상된 그라데이션 스카이 재질
         const skyMaterial = new THREE.ShaderMaterial({
             uniforms: {
-                topColor: { value: new THREE.Color(0x87ceeb) },
-                bottomColor: { value: new THREE.Color(0xffffff) },
-                offset: { value: 33 },
-                exponent: { value: 0.6 }
+                topColor: { value: new THREE.Color(0x87CEEB) },    // 밝은 하늘색
+                bottomColor: { value: new THREE.Color(0xE0F6FF) }, // 더 밝은 하늘색
+                horizonColor: { value: new THREE.Color(0xADD8E6) }, // 지평선 색
+                offset: { value: 10 },
+                exponent: { value: 0.5 }
             },
             vertexShader: `
                 varying vec3 vWorldPosition;
@@ -111,13 +112,20 @@ class PremiumGraphics {
             fragmentShader: `
                 uniform vec3 topColor;
                 uniform vec3 bottomColor;
+                uniform vec3 horizonColor;
                 uniform float offset;
                 uniform float exponent;
                 varying vec3 vWorldPosition;
                 
                 void main() {
                     float h = normalize(vWorldPosition + offset).y;
-                    gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0)), 1.0);
+                    vec3 color;
+                    if (h > 0.0) {
+                        color = mix(horizonColor, topColor, pow(h, exponent));
+                    } else {
+                        color = mix(horizonColor, bottomColor, pow(-h, exponent));
+                    }
+                    gl_FragColor = vec4(color, 1.0);
                 }
             `,
             side: THREE.BackSide

@@ -67,15 +67,34 @@
     <!-- 3D 무기 애니메이션 시스템 -->
     <script src="weapon-3d-animations.js"></script>
     
+    <!-- 향상된 멀티플레이어 네트워크 시스템 -->
+    <script src="multiplayer-enhanced.js"></script>
+    
     <!-- 게임 자동 시작 -->
     <script>
+        // #region agent log
+        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:73',message:'DOMContentLoaded event listener registered',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H3'})}).catch(()=>{});
+        // #endregion
+        
         // 페이지 로드 시 자동으로 게임 시작
         window.addEventListener('DOMContentLoaded', function() {
+            // #region agent log
+            fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:75',message:'DOMContentLoaded fired',data:{threejsLoaded:typeof THREE!=='undefined',initExists:typeof init!=='undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H2,H3'})}).catch(()=>{});
+            // #endregion
+            
             // 약간의 지연 후 게임 초기화 (모든 리소스 로드 완료 대기)
             setTimeout(function() {
+                // #region agent log
+                fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:78',message:'Timeout callback executed',data:{threejsLoaded:typeof THREE!=='undefined',initExists:typeof init!=='undefined',canvasExists:!!document.getElementById('gameCanvas')},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H1,H2,H3'})}).catch(()=>{});
+                // #endregion
+                
                 if (typeof init === 'function') {
                     console.log('🎮 게임 자동 시작...');
                     try {
+                        // #region agent log
+                        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:82',message:'Calling init()',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H3'})}).catch(()=>{});
+                        // #endregion
+                        
                         init();
                         
                         // scene 설정은 init() 내부에서 처리됨
@@ -87,9 +106,15 @@
                         }, 200);
                     } catch (error) {
                         console.error('❌ 게임 초기화 오류:', error);
+                        // #region agent log
+                        fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:92',message:'init() threw error',data:{error:error.message,stack:error.stack},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H6'})}).catch(()=>{});
+                        // #endregion
                     }
                 } else {
                     console.error('❌ init 함수를 찾을 수 없습니다.');
+                    // #region agent log
+                    fetch('http://127.0.0.1:7244/ingest/bfe80626-6886-4bcf-be5d-a3e4ddb01620',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:95',message:'init function not found',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'H3'})}).catch(()=>{});
+                    // #endregion
                 }
             }, 300);
         });
