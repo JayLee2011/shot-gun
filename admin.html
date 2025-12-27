@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임 관리자 패널 - 고급 편집기</title>
+    <link rel="stylesheet" href="admin-style.css">
+    <link rel="stylesheet" href="admin-style-premium.css">
+</head>
+<body>
+    <div id="adminContainer">
+        <!-- 사이드바 -->
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h2>🎮 관리자 패널</h2>
+                <div class="admin-status">
+                    <span class="status-dot active"></span>
+                    <span>연결됨</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="terrain">
+                    <span class="icon">🗺️</span>
+                    <span>지형 편집</span>
+                </button>
+                <button class="nav-btn" data-tab="buildings">
+                    <span class="icon">🏠</span>
+                    <span>건물 배치</span>
+                </button>
+                <button class="nav-btn" data-tab="monsters">
+                    <span class="icon">👹</span>
+                    <span>몬스터 설정</span>
+                </button>
+                <button class="nav-btn" data-tab="score">
+                    <span class="icon">⭐</span>
+                    <span>점수 시스템</span>
+                </button>
+                <button class="nav-btn" data-tab="map">
+                    <span class="icon">💾</span>
+                    <span>맵 관리</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <span class="icon">⚙️</span>
+                    <span>설정</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main id="mainContent">
+            <!-- 헤더 -->
+            <header id="header">
+                <div class="header-left">
+                    <h1 id="currentTabTitle">지형 편집</h1>
+                    <p id="currentTabDesc">지형을 편집하고 높이를 조절하세요</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-small btn-secondary" id="undoBtn" onclick="undo()" title="실행 취소 (Ctrl+Z)">
+                        <span>↶</span> 실행 취소
+                    </button>
+                    <button class="btn btn-small btn-secondary" id="redoBtn" onclick="redo()" title="다시 실행 (Ctrl+Y)">
+                        <span>↷</span> 다시 실행
+                    </button>
+                    <button class="btn btn-secondary" id="previewBtn">
+                        <span>👁️</span> 미리보기
+                    </button>
+                    <button class="btn btn-primary btn-premium" id="saveBtn">
+                        <span>💾</span> 저장
+                    </button>
+                    <button class="btn btn-danger" id="resetBtn">
+                        <span>🔄</span> 리셋
+                    </button>
+                </div>
+            </header>
+
+            <!-- 3D 미리보기 캔버스 -->
+            <div id="preview3D">
+                <canvas id="previewCanvas"></canvas>
+                <div class="preview-controls">
+                    <div class="control-group">
+                        <label class="control-label">카메라 프리셋:</label>
+                        <select id="cameraPreset" class="dropdown-premium" style="width: 150px;">
+                            <option value="0">전체 보기</option>
+                            <option value="1">정면</option>
+                            <option value="2">측면</option>
+                            <option value="3">위에서</option>
+                            <option value="4">대각선</option>
+                        </select>
+                    </div>
+                    <button class="control-btn tooltip-premium" data-tooltip="확대" id="zoomIn">🔍+</button>
+                    <button class="control-btn tooltip-premium" data-tooltip="축소" id="zoomOut">🔍-</button>
+                    <button class="control-btn tooltip-premium" data-tooltip="리셋" id="resetView">🔄</button>
+                    <button class="control-btn tooltip-premium" data-tooltip="그리드 토글" id="toggleGrid">📐</button>
+                    <button class="control-btn tooltip-premium" data-tooltip="비율 유지" id="toggleAspectRatio">
+                        <span id="aspectRatioIcon">📐</span>
+                    </button>
+                </div>
+                <div class="preview-info">
+                    <span>X: <span id="mouseX">0</span></span>
+                    <span>Z: <span id="mouseZ">0</span></span>
+                    <span>높이: <span id="mouseY">0</span></span>
+                </div>
+            </div>
+
+            <!-- 탭 콘텐츠 -->
+            <div class="tab-content active" id="tab-terrain">
+                <div class="tool-panel">
+                    <h3>도구</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn active" data-tool="raise">
+                            <span class="tool-icon">📈</span>
+                            <span>높이 올리기</span>
+                        </button>
+                        <button class="tool-btn" data-tool="lower">
+                            <span class="tool-icon">📉</span>
+                            <span>높이 내리기</span>
+                        </button>
+                        <button class="tool-btn" data-tool="flatten">
+                            <span class="tool-icon">➖</span>
+                            <span>평탄화</span>
+                        </button>
+                        <button class="tool-btn" data-tool="smooth">
+                            <span class="tool-icon">✨</span>
+                            <span>부드럽게</span>
+                        </button>
+                    </div>
+                    
+                    <div class="tool-options">
+                        <label>
+                            <span>브러시 크기:</span>
+                            <input type="range" id="brushSize" min="1" max="20" value="5">
+                            <span id="brushSizeValue">5</span>
+                        </label>
+                        <label>
+                            <span>강도:</span>
+                            <input type="range" id="brushIntensity" min="0.1" max="2" step="0.1" value="0.5">
+                            <span id="brushIntensityValue">0.5</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="property-panel">
+                    <h3>지형 속성</h3>
+                    <div class="property-group">
+                        <label>
+                            <span>텍스처:</span>
+                            <select id="terrainTexture">
+                                <option value="grass">잔디</option>
+                                <option value="sand">모래</option>
+                                <option value="stone">돌</option>
+                                <option value="snow">눈</option>
+                                <option value="dirt">흙</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="property-group">
+                        <label>
+                            <span>맵 크기:</span>
+                            <input type="number" id="mapSize" min="100" max="1000" value="400" step="50">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-buildings">
+                <div class="building-library">
+                    <h3>건물 라이브러리</h3>
+                    
+                    <div class="edit-mode-toolbar">
+                        <button class="edit-mode-btn active" data-edit-mode="place" title="배치 모드">
+                            <span>📍</span> 배치
+                        </button>
+                        <button class="edit-mode-btn" data-edit-mode="select" title="선택 모드">
+                            <span>👆</span> 선택
+                        </button>
+                        <button class="edit-mode-btn" data-edit-mode="move" title="이동 모드">
+                            <span>↔️</span> 이동
+                        </button>
+                        <button class="edit-mode-btn" data-edit-mode="rotate" title="회전 모드">
+                            <span>🔄</span> 회전
+                        </button>
+                        <button class="edit-mode-btn" data-edit-mode="scale" title="크기 조절 모드">
+                            <span>📏</span> 크기
+                        </button>
+                    </div>
+                    
+                    <div class="toolbar-actions">
+                        <button class="btn btn-small btn-secondary" onclick="copySelected()" title="복사 (Ctrl+C)">
+                            <span>📋</span> 복사
+                        </button>
+                        <button class="btn btn-small btn-secondary" onclick="pasteObjects()" title="붙여넣기 (Ctrl+V)">
+                            <span>📄</span> 붙여넣기
+                        </button>
+                        <label class="btn btn-small btn-secondary">
+                            <input type="checkbox" id="snapToGrid" checked>
+                            <span>스냅</span>
+                        </label>
+                    </div>
+                    
+                    <div class="building-grid" id="buildingGrid">
+                        <!-- 건물 프리셋들이 여기에 동적으로 추가됨 -->
+                    </div>
+                </div>
+                
+                <div class="building-properties">
+                    <h3>선택된 건물</h3>
+                    <div id="selectedBuildingProps">
+                        <p class="placeholder">건물을 선택하세요</p>
+                    </div>
+                </div>
+
+                <div class="placed-buildings">
+                    <h3>배치된 건물 (<span id="buildingCount">0</span>)</h3>
+                    <div id="buildingList" class="building-list">
+                        <!-- 배치된 건물 목록 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-monsters">
+                <div class="monster-config">
+                    <h3>몬스터 설정</h3>
+                    <div class="monster-types">
+                        <div class="monster-card" data-type="zombie">
+                            <div class="monster-icon">🧟</div>
+                            <h4>좀비</h4>
+                            <div class="monster-stats">
+                                <span>체력: 100</span>
+                                <span>데미지: 20</span>
+                            </div>
+                        </div>
+                        <div class="monster-card" data-type="skeleton">
+                            <div class="monster-icon">💀</div>
+                            <h4>스켈레톤</h4>
+                            <div class="monster-stats">
+                                <span>체력: 80</span>
+                                <span>데미지: 25</span>
+                            </div>
+                        </div>
+                        <div class="monster-card" data-type="orc">
+                            <div class="monster-icon">👹</div>
+                            <h4>오크</h4>
+                            <div class="monster-stats">
+                                <span>체력: 150</span>
+                                <span>데미지: 30</span>
+                            </div>
+                        </div>
+                        <div class="monster-card" data-type="dragon">
+                            <div class="monster-icon">🐉</div>
+                            <h4>드래곤</h4>
+                            <div class="monster-stats">
+                                <span>체력: 500</span>
+                                <span>데미지: 50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="monster-spawner">
+                    <h3>스폰 포인트</h3>
+                    <div id="spawnPointList">
+                        <!-- 스폰 포인트 목록 -->
+                    </div>
+                    <button class="btn btn-primary" id="addSpawnBtn">스폰 포인트 추가</button>
+                </div>
+
+                <div class="monster-ai-settings">
+                    <h3>AI 설정</h3>
+                    <div class="ai-options">
+                        <label>
+                            <input type="checkbox" id="aiPatrol" checked>
+                            <span>순찰 모드</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" id="aiAggressive" checked>
+                            <span>공격적 모드</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" id="aiGroup">
+                            <span>그룹 행동</span>
+                        </label>
+                    </div>
+                    <div class="ai-params">
+                        <label>
+                            <span>인식 거리:</span>
+                            <input type="number" id="detectionRange" value="30" min="5" max="100">
+                        </label>
+                        <label>
+                            <span>공격 거리:</span>
+                            <input type="number" id="attackRange" value="5" min="1" max="20">
+                        </label>
+                        <label>
+                            <span>이동 속도:</span>
+                            <input type="range" id="monsterSpeed" min="1" max="10" value="5">
+                            <span id="monsterSpeedValue">5</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-score">
+                <div class="score-system">
+                    <h3>점수 시스템</h3>
+                    <div class="score-config">
+                        <div class="score-item">
+                            <label>
+                                <span>킬 점수:</span>
+                                <input type="number" id="killScore" value="100" min="0">
+                            </label>
+                        </div>
+                        <div class="score-item">
+                            <label>
+                                <span>데스 패널티:</span>
+                                <input type="number" id="deathPenalty" value="0" min="0">
+                            </label>
+                        </div>
+                        <div class="score-item">
+                            <label>
+                                <span>몬스터 처치 점수:</span>
+                                <input type="number" id="monsterKillScore" value="50" min="0">
+                            </label>
+                        </div>
+                        <div class="score-item">
+                            <label>
+                                <span>보너스 배수:</span>
+                                <input type="number" id="bonusMultiplier" value="1.5" min="1" max="5" step="0.1">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quest-system">
+                    <h3>퀘스트 시스템</h3>
+                    <div id="questList" class="quest-list">
+                        <!-- 퀘스트 목록 -->
+                    </div>
+                    <button class="btn btn-primary" id="addQuestBtn">퀘스트 추가</button>
+                </div>
+
+                <div class="leaderboard-settings">
+                    <h3>리더보드 설정</h3>
+                    <div class="lb-options">
+                        <label>
+                            <input type="checkbox" id="lbEnabled" checked>
+                            <span>리더보드 활성화</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" id="lbResetDaily">
+                            <span>매일 초기화</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-map">
+                <div class="map-manager">
+                    <h3>맵 관리</h3>
+                    <div class="map-list" id="savedMaps">
+                        <!-- 저장된 맵 목록 -->
+                    </div>
+                    <div class="map-actions">
+                        <button class="btn btn-primary" id="saveMapBtn">현재 맵 저장</button>
+                        <button class="btn btn-secondary" id="loadMapBtn">맵 불러오기</button>
+                        <button class="btn btn-danger" id="deleteMapBtn">맵 삭제</button>
+                    </div>
+                </div>
+
+                <div class="map-import-export">
+                    <h3>가져오기/내보내기</h3>
+                    <div class="import-export-actions">
+                        <button class="btn btn-secondary" id="exportMapBtn">맵 내보내기 (JSON)</button>
+                        <label class="btn btn-secondary">
+                            맵 가져오기
+                            <input type="file" id="importMapInput" accept=".json" style="display: none;">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-settings">
+                <div class="admin-settings">
+                    <h3>관리자 설정</h3>
+                    <div class="settings-group">
+                        <label>
+                            <span>관리자 비밀번호:</span>
+                            <input type="password" id="adminPassword" placeholder="비밀번호 변경">
+                            <button class="btn btn-small" id="changePasswordBtn">변경</button>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <label>
+                            <input type="checkbox" id="autoSave" checked>
+                            <span>자동 저장 (5분마다)</span>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <label>
+                            <input type="checkbox" id="notifications" checked>
+                            <span>알림 활성화</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="server-settings">
+                    <h3>서버 설정</h3>
+                    <div class="settings-group">
+                        <label>
+                            <span>최대 플레이어:</span>
+                            <input type="number" id="maxPlayers" value="50" min="1" max="100">
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <label>
+                            <span>게임 모드:</span>
+                            <select id="gameMode">
+                                <option value="ffa">자유전</option>
+                                <option value="tdm">팀 데스매치</option>
+                                <option value="ctf">깃발 탈취</option>
+                                <option value="zombie">좀비 모드</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 모달 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toastContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <script src="admin-script.js"></script>
+    <script src="admin-script-advanced.js"></script>
+    <script src="admin-script-triple.js"></script>
+    <script src="admin-script-premium.js"></script>
+    <script>
+        // 프리미엄 시스템 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                if (typeof initPremiumSystem === 'function') {
+                    initPremiumSystem();
+                }
+                
+                // 카메라 프리셋 변경
+                const presetSelect = document.getElementById('cameraPreset');
+                if (presetSelect) {
+                    presetSelect.addEventListener('change', (e) => {
+                        if (typeof setCameraPreset === 'function') {
+                            setCameraPreset(parseInt(e.target.value));
+                        }
+                    });
+                }
+                
+                // 비율 유지 토글
+                const aspectToggle = document.getElementById('toggleAspectRatio');
+                if (aspectToggle) {
+                    aspectToggle.addEventListener('click', () => {
+                        if (typeof maintainAspectRatio !== 'undefined') {
+                            maintainAspectRatio = !maintainAspectRatio;
+                            document.getElementById('aspectRatioIcon').textContent = 
+                                maintainAspectRatio ? '📐' : '📏';
+                        }
+                    });
+                }
+                
+                // 키보드 단축키
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+                        e.preventDefault();
+                        if (typeof undo === 'function') undo();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+                        e.preventDefault();
+                        if (typeof redo === 'function') redo();
+                    }
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+

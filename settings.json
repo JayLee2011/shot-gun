@@ -1,0 +1,432 @@
+{
+  "ui": {
+    "theme": "cs2_tactical",
+    "version": "1.0.0",
+    "description": "Counter-Strike 2 전술적 UI 설정 - 준용 장비 스타일 거친 금속 질감"
+  },
+  
+  "colors": {
+    "background": {
+      "primary": "#1a1a1a",
+      "secondary": "#252525",
+      "tertiary": "#2d2d2d",
+      "dark": "#0f0f0f",
+      "overlay": "rgba(15, 15, 15, 0.95)"
+    },
+    
+    "metal": {
+      "iron": {
+        "base": "#3d3d3d",
+        "dark": "#2a2a2a",
+        "light": "#4a4a4a",
+        "weathered": "#4f4f4f",
+        "rough": "#353535"
+      },
+      "aluminum": {
+        "base": "#808080",
+        "dark": "#6b6b6b",
+        "light": "#a0a0a0",
+        "brushed": "#919191",
+        "oxidized": "#787878"
+      },
+      "steel": {
+        "base": "#555555",
+        "dark": "#3f3f3f",
+        "light": "#6d6d6d",
+        "rusted": "#8b4513",
+        "chrome": "#c0c0c0"
+      },
+      "titanium": {
+        "base": "#707070",
+        "dark": "#5a5a5a",
+        "light": "#8a8a8a",
+        "anodized": "#5f7c8a"
+      }
+    },
+    
+    "accent": {
+      "tactical_orange": {
+        "primary": "#FF6B35",
+        "dark": "#cc5529",
+        "light": "#ff8c5a",
+        "glow": "rgba(255, 107, 53, 0.6)"
+      },
+      "tactical_gold": {
+        "primary": "#FFD700",
+        "dark": "#ccac00",
+        "light": "#ffdf33",
+        "glow": "rgba(255, 215, 0, 0.5)"
+      },
+      "tactical_amber": {
+        "primary": "#FFA500",
+        "dark": "#cc8400",
+        "light": "#ffb733",
+        "glow": "rgba(255, 165, 0, 0.4)"
+      },
+      "warning_red": {
+        "primary": "#FF4444",
+        "dark": "#cc3636",
+        "light": "#ff6b6b",
+        "glow": "rgba(255, 68, 68, 0.7)"
+      },
+      "success_green": {
+        "primary": "#00FF66",
+        "dark": "#00cc52",
+        "light": "#33ff85",
+        "glow": "rgba(0, 255, 102, 0.6)"
+      }
+    },
+    
+    "teams": {
+      "terrorists": {
+        "primary": "#FF6B35",
+        "dark": "#cc5529",
+        "light": "#ff8c5a",
+        "accent": "#FF4444",
+        "background": "rgba(255, 107, 53, 0.15)",
+        "border": "rgba(255, 107, 53, 0.5)"
+      },
+      "counter_terrorists": {
+        "primary": "#4D79A4",
+        "dark": "#3d6183",
+        "light": "#6d9ac5",
+        "accent": "#5B9BD5",
+        "background": "rgba(77, 121, 164, 0.15)",
+        "border": "rgba(77, 121, 164, 0.5)"
+      }
+    },
+    
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#E0E0E0",
+      "tertiary": "#B0B0B0",
+      "muted": "#808080",
+      "accent": "#FFD700",
+      "warning": "#FF6B35",
+      "danger": "#FF4444",
+      "success": "#00FF66"
+    },
+    
+    "borders": {
+      "primary": "rgba(125, 125, 125, 0.4)",
+      "secondary": "rgba(80, 80, 80, 0.6)",
+      "metal": "rgba(160, 160, 160, 0.3)",
+      "tactical": "rgba(255, 107, 53, 0.5)",
+      "glow": "rgba(255, 215, 0, 0.4)"
+    },
+    
+    "shadows": {
+      "heavy": "0 4px 20px rgba(0, 0, 0, 0.9)",
+      "medium": "0 2px 10px rgba(0, 0, 0, 0.7)",
+      "light": "0 1px 5px rgba(0, 0, 0, 0.5)",
+      "glow": "0 0 15px rgba(255, 107, 53, 0.6)",
+      "inner": "inset 0 2px 4px rgba(0, 0, 0, 0.8)"
+    }
+  },
+  
+  "fonts": {
+    "primary": {
+      "family": "'Roboto', 'Arial Black', 'Impact', sans-serif",
+      "weight": "700",
+      "style": "normal",
+      "size": {
+        "xs": "10px",
+        "sm": "12px",
+        "md": "14px",
+        "lg": "18px",
+        "xl": "24px",
+        "2xl": "32px",
+        "3xl": "48px",
+        "4xl": "56px"
+      }
+    },
+    
+    "tactical": {
+      "family": "'Courier New', 'Consolas', 'Monaco', monospace",
+      "weight": "600",
+      "style": "normal",
+      "letter_spacing": "2px",
+      "size": {
+        "md": "14px",
+        "lg": "18px",
+        "xl": "24px",
+        "2xl": "32px",
+        "3xl": "48px"
+      }
+    },
+    
+    "display": {
+      "family": "'Orbitron', 'Roboto', 'Arial Black', sans-serif",
+      "weight": "900",
+      "style": "normal",
+      "letter_spacing": "1px",
+      "text_transform": "uppercase",
+      "size": {
+        "lg": "20px",
+        "xl": "28px",
+        "2xl": "36px",
+        "3xl": "48px",
+        "4xl": "64px"
+      }
+    },
+    
+    "monospace": {
+      "family": "'Courier New', 'Consolas', 'Monaco', monospace",
+      "weight": "400",
+      "style": "normal"
+    }
+  },
+  
+  "textures": {
+    "metal_rough": {
+      "type": "noise",
+      "intensity": 0.3,
+      "scale": 0.5,
+      "color_mix": "#555555"
+    },
+    "metal_brushed": {
+      "type": "linear",
+      "direction": "horizontal",
+      "intensity": 0.2,
+      "color_mix": "#808080"
+    },
+    "metal_weathered": {
+      "type": "noise",
+      "intensity": 0.5,
+      "scale": 0.3,
+      "color_variation": 0.15
+    },
+    "rust": {
+      "type": "noise",
+      "intensity": 0.6,
+      "scale": 0.4,
+      "color_base": "#8b4513",
+      "color_variation": 0.2
+    }
+  },
+  
+  "effects": {
+    "glow": {
+      "enabled": true,
+      "intensity": 0.6,
+      "blur": 15,
+      "color": "#FF6B35"
+    },
+    "metallic_reflection": {
+      "enabled": true,
+      "intensity": 0.3,
+      "angle": 135
+    },
+    "roughness": {
+      "enabled": true,
+      "intensity": 0.4
+    },
+    "bump_map": {
+      "enabled": true,
+      "intensity": 0.2
+    },
+    "text_shadow": {
+      "enabled": true,
+      "color": "rgba(0, 0, 0, 0.9)",
+      "blur": 4,
+      "offset_x": 2,
+      "offset_y": 2
+    }
+  },
+  
+  "ui_components": {
+    "timer": {
+      "background": "rgba(45, 45, 45, 0.95)",
+      "border": "2px solid rgba(160, 160, 160, 0.4)",
+      "border_radius": "4px",
+      "text_color": "#FFFFFF",
+      "text_shadow": "2px 2px 4px rgba(0, 0, 0, 1), 0 0 10px rgba(255, 107, 53, 0.5)",
+      "font": "tactical",
+      "font_size": "3xl",
+      "padding": "12px 32px",
+      "texture": "metal_rough"
+    },
+    
+    "money": {
+      "background": "rgba(30, 30, 30, 0.9)",
+      "border": "3px solid rgba(255, 215, 0, 0.6)",
+      "border_left": "5px solid #FFD700",
+      "border_radius": "2px",
+      "text_color": "#FFD700",
+      "text_shadow": "2px 2px 4px rgba(0, 0, 0, 1), 0 0 8px rgba(255, 215, 0, 0.4)",
+      "font": "primary",
+      "font_size": "2xl",
+      "padding": "10px 20px",
+      "texture": "metal_brushed"
+    },
+    
+    "team_score": {
+      "background": "rgba(45, 45, 45, 0.9)",
+      "border": "2px solid",
+      "border_radius": "2px",
+      "font": "display",
+      "font_size": "2xl",
+      "padding": "12px 24px",
+      "texture": "metal_rough",
+      "terrorists": {
+        "background": "rgba(255, 107, 53, 0.2)",
+        "border_color": "rgba(255, 107, 53, 0.8)",
+        "text_color": "#FFFFFF",
+        "text_shadow": "2px 2px 4px rgba(0, 0, 0, 1), 0 0 10px rgba(255, 107, 53, 0.6)"
+      },
+      "counter_terrorists": {
+        "background": "rgba(77, 121, 164, 0.2)",
+        "border_color": "rgba(77, 121, 164, 0.8)",
+        "text_color": "#FFFFFF",
+        "text_shadow": "2px 2px 4px rgba(0, 0, 0, 1), 0 0 10px rgba(77, 121, 164, 0.6)"
+      }
+    },
+    
+    "bomb_timer": {
+      "background": "rgba(15, 15, 15, 0.95)",
+      "border": "3px solid rgba(0, 255, 102, 0.8)",
+      "border_radius": "4px",
+      "text_color": "#00FF66",
+      "text_shadow": "0 0 20px rgba(0, 255, 102, 1), 2px 2px 4px rgba(0, 0, 0, 1)",
+      "font": "tactical",
+      "font_size": "4xl",
+      "padding": "16px 40px",
+      "glow": {
+        "enabled": true,
+        "color": "#00FF66",
+        "intensity": 0.8
+      },
+      "texture": "metal_rough"
+    },
+    
+    "crosshair": {
+      "color": "rgba(255, 255, 255, 0.95)",
+      "outline_color": "rgba(0, 0, 0, 0.8)",
+      "glow": {
+        "enabled": false,
+        "color": "#FF6B35",
+        "intensity": 0.3
+      },
+      "thickness": 2,
+      "gap": 4,
+      "length": 12
+    },
+    
+    "health_bar": {
+      "background": "rgba(30, 30, 30, 0.9)",
+      "border": "2px solid rgba(160, 160, 160, 0.5)",
+      "border_radius": "2px",
+      "fill_gradient": {
+        "start": "#4CAF50",
+        "end": "#8BC34A"
+      },
+      "texture": "metal_rough",
+      "glow": {
+        "enabled": true,
+        "color": "#4CAF50",
+        "intensity": 0.4
+      }
+    },
+    
+    "ammo_display": {
+      "text_color": "#FFFFFF",
+      "text_shadow": "3px 3px 6px rgba(0, 0, 0, 1)",
+      "font": "display",
+      "font_size": "3xl",
+      "letter_spacing": "3px"
+    },
+    
+    "buy_menu": {
+      "background": "rgba(15, 15, 15, 0.98)",
+      "border": "3px solid rgba(160, 160, 160, 0.5)",
+      "border_radius": "4px",
+      "texture": "metal_rough",
+      "header": {
+        "background": "rgba(45, 45, 45, 0.9)",
+        "border_bottom": "2px solid rgba(255, 107, 53, 0.6)",
+        "text_color": "#FFD700",
+        "font": "display",
+        "font_size": "xl"
+      },
+      "category_tab": {
+        "background": "rgba(35, 35, 35, 0.9)",
+        "hover_background": "rgba(55, 55, 55, 0.9)",
+        "active_background": "rgba(255, 107, 53, 0.3)",
+        "border": "1px solid rgba(160, 160, 160, 0.3)",
+        "text_color": "#E0E0E0",
+        "active_text_color": "#FFD700",
+        "texture": "metal_brushed"
+      },
+      "weapon_item": {
+        "background": "rgba(30, 30, 30, 0.9)",
+        "hover_background": "rgba(45, 45, 45, 0.9)",
+        "selected_background": "rgba(255, 107, 53, 0.2)",
+        "border": "1px solid rgba(125, 125, 125, 0.3)",
+        "selected_border": "2px solid rgba(255, 107, 53, 0.8)",
+        "text_color": "#FFFFFF",
+        "price_color": "#FFD700",
+        "texture": "metal_rough"
+      }
+    },
+    
+    "scoreboard": {
+      "background": "rgba(15, 15, 15, 0.95)",
+      "border": "2px solid rgba(160, 160, 160, 0.5)",
+      "border_radius": "4px",
+      "texture": "metal_rough",
+      "header": {
+        "background": "rgba(45, 45, 45, 0.9)",
+        "border_bottom": "2px solid rgba(255, 107, 53, 0.6)",
+        "text_color": "#FFD700",
+        "font": "display",
+        "font_size": "lg"
+      },
+      "row": {
+        "background": "rgba(30, 30, 30, 0.7)",
+        "hover_background": "rgba(45, 45, 45, 0.8)",
+        "border_bottom": "1px solid rgba(125, 125, 125, 0.2)",
+        "text_color": "#E0E0E0"
+      }
+    },
+    
+    "kill_feed": {
+      "background": "rgba(0, 0, 0, 0.7)",
+      "border": "1px solid rgba(160, 160, 160, 0.3)",
+      "text_color": "#FFFFFF",
+      "text_shadow": "2px 2px 4px rgba(0, 0, 0, 1)",
+      "font": "primary",
+      "font_size": "md",
+      "kill_color": "#FF6B35",
+      "death_color": "#4D79A4",
+      "headshot_glow": "rgba(255, 215, 0, 0.6)"
+    }
+  },
+  
+  "animations": {
+    "pulse": {
+      "duration": "0.5s",
+      "easing": "ease-in-out",
+      "iterations": "infinite"
+    },
+    "glow": {
+      "duration": "1.5s",
+      "easing": "ease-in-out",
+      "iterations": "infinite"
+    },
+    "slide_in": {
+      "duration": "0.3s",
+      "easing": "ease-out"
+    },
+    "fade_in": {
+      "duration": "0.2s",
+      "easing": "ease-in"
+    }
+  },
+  
+  "css_custom_properties": {
+    "enabled": true,
+    "prefix": "--cs2-"
+  }
+}
+
+

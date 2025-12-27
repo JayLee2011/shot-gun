@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter-Strike - 멀티플레이어</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cs-style.css">
+</head>
+<body>
+    <div id="loading">게임 로딩 중...</div>
+    
+    <div id="ui">
+        <div id="healthBar">
+            <div id="healthFill"></div>
+            <span id="healthText">100 HP</span>
+        </div>
+    </div>
+    
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- Three.js 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Socket.io 클라이언트 -->
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    
+    <!-- 게임 로직 -->
+    <script src="game.js"></script>
+    
+    <!-- 확장 게임 기능 -->
+    <script src="game-extended.js"></script>
+    
+    <!-- 프리미엄 시스템 (6배 고품질) -->
+    <script src="rendering-advanced.js"></script>
+    <script src="graphics-premium.js"></script>
+    <script src="audio-premium.js"></script>
+    <script src="performance-optimizer.js"></script>
+    
+    <!-- 물리 엔진 -->
+    <script src="physics-engine.js"></script>
+    
+    <!-- 무기 시스템 -->
+    <script src="weapons-data.js"></script>
+    <script src="weapons-3d-detailed.js"></script>
+    <script src="weapons-models.js"></script>
+    <script src="weapon-reload-animations.js"></script>
+    <script src="weapons-audio.js"></script>
+    <script src="weapons-particles.js"></script>
+    <script src="weapons-ui.js"></script>
+    
+    <!-- CS 스타일 UI -->
+    <script src="cs-ui.js"></script>
+    
+    <!-- CS 무기 밸런스 -->
+    <script src="cs-weapons-balance.js"></script>
+    
+    <!-- CS 물리 시스템 -->
+    <script src="cs-physics.js"></script>
+    
+    <!-- CS 사운드 시스템 -->
+    <script src="cs-sounds.js"></script>
+    
+    <!-- 설정 로더 (최종) -->
+    <script src="settings-loader.js"></script>
+    
+    <!-- 3D 무기 애니메이션 시스템 -->
+    <script src="weapon-3d-animations.js"></script>
+    
+    <!-- 게임 자동 시작 -->
+    <script>
+        // 페이지 로드 시 자동으로 게임 시작
+        window.addEventListener('DOMContentLoaded', function() {
+            // 약간의 지연 후 게임 초기화 (모든 리소스 로드 완료 대기)
+            setTimeout(function() {
+                if (typeof init === 'function') {
+                    console.log('🎮 게임 자동 시작...');
+                    try {
+                        init();
+                        
+                        // scene 설정은 init() 내부에서 처리됨
+                        // init() 후에 다시 한번 확인
+                        setTimeout(function() {
+                            if (typeof scene !== 'undefined' && typeof setGlobalScene === 'function') {
+                                setGlobalScene(scene);
+                            }
+                        }, 200);
+                    } catch (error) {
+                        console.error('❌ 게임 초기화 오류:', error);
+                    }
+                } else {
+                    console.error('❌ init 함수를 찾을 수 없습니다.');
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>

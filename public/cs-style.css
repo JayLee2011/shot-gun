@@ -1,0 +1,819 @@
+/* ==================== Counter-Strike 2 전술적 UI 스타일 ==================== */
+/* 준용 장비 스타일의 거친 금속 질감과 텍스처 강조 */
+
+:root {
+    /* 기본 색상 (설정에서 오버라이드 가능) */
+    --cs2-bg-primary: #1a1a1a;
+    --cs2-bg-secondary: #252525;
+    --cs2-bg-tertiary: #2d2d2d;
+    --cs2-bg-dark: #0f0f0f;
+    
+    /* 금속 색상 */
+    --cs2-metal-iron: #3d3d3d;
+    --cs2-metal-iron-dark: #2a2a2a;
+    --cs2-metal-iron-light: #4a4a4a;
+    --cs2-metal-aluminum: #808080;
+    --cs2-metal-aluminum-light: #a0a0a0;
+    --cs2-metal-steel: #555555;
+    --cs2-metal-steel-dark: #3f3f3f;
+    
+    /* 강조 색상 */
+    --cs2-orange: #FF6B35;
+    --cs2-orange-glow: rgba(255, 107, 53, 0.6);
+    --cs2-gold: #FFD700;
+    --cs2-gold-glow: rgba(255, 215, 0, 0.5);
+    --cs2-green: #00FF66;
+    --cs2-green-glow: rgba(0, 255, 102, 0.6);
+    --cs2-red: #FF4444;
+    
+    /* 팀 색상 */
+    --cs2-t-color: #FF6B35;
+    --cs2-t-bg: rgba(255, 107, 53, 0.15);
+    --cs2-t-border: rgba(255, 107, 53, 0.5);
+    --cs2-ct-color: #4D79A4;
+    --cs2-ct-bg: rgba(77, 121, 164, 0.15);
+    --cs2-ct-border: rgba(77, 121, 164, 0.5);
+    
+    /* 텍스트 */
+    --cs2-text-primary: #FFFFFF;
+    --cs2-text-secondary: #E0E0E0;
+    --cs2-text-muted: #808080;
+    --cs2-text-accent: #FFD700;
+    
+    /* 폰트 */
+    --cs2-font-primary: 'Roboto', 'Arial Black', 'Impact', sans-serif;
+    --cs2-font-weight-primary: 700;
+    --cs2-font-tactical: 'Courier New', 'Consolas', 'Monaco', monospace;
+    --cs2-font-weight-tactical: 600;
+    --cs2-letter-spacing-tactical: 2px;
+    --cs2-font-display: 'Orbitron', 'Roboto', 'Arial Black', sans-serif;
+    --cs2-font-weight-display: 900;
+    --cs2-text-transform-display: uppercase;
+}
+
+/* ==================== 금속 텍스처 효과 ==================== */
+@keyframes metalShine {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+.metal-texture-rough {
+    background: linear-gradient(135deg, 
+        var(--cs2-metal-iron-dark) 0%,
+        var(--cs2-metal-iron) 25%,
+        var(--cs2-metal-iron-light) 50%,
+        var(--cs2-metal-iron) 75%,
+        var(--cs2-metal-iron-dark) 100%);
+    background-size: 400% 400%;
+    position: relative;
+    overflow: hidden;
+}
+
+.metal-texture-rough::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 0, 0, 0.1) 2px,
+            rgba(0, 0, 0, 0.1) 4px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 2px,
+            rgba(255, 255, 255, 0.05) 2px,
+            rgba(255, 255, 255, 0.05) 4px
+        );
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+.metal-texture-brushed {
+    background: linear-gradient(90deg,
+        var(--cs2-metal-aluminum) 0%,
+        var(--cs2-metal-aluminum-light) 25%,
+        var(--cs2-metal-aluminum) 50%,
+        var(--cs2-metal-aluminum-light) 75%,
+        var(--cs2-metal-aluminum) 100%);
+    background-size: 200% 100%;
+    position: relative;
+}
+
+.metal-texture-brushed::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 1px,
+        rgba(0, 0, 0, 0.1) 1px,
+        rgba(0, 0, 0, 0.1) 2px
+    );
+    pointer-events: none;
+    mix-blend-mode: multiply;
+}
+
+.metal-texture-weathered {
+    background: linear-gradient(135deg,
+        var(--cs2-metal-steel-dark) 0%,
+        var(--cs2-metal-steel) 30%,
+        rgba(139, 69, 19, 0.3) 50%,
+        var(--cs2-metal-steel) 70%,
+        var(--cs2-metal-steel-dark) 100%);
+    background-size: 300% 300%;
+    position: relative;
+}
+
+.metal-texture-weathered::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(139, 69, 19, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(139, 69, 19, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+/* ==================== 라운드 타이머 ==================== */
+.cs-timer {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 48px;
+    font-weight: var(--cs2-font-weight-tactical);
+    color: var(--cs2-text-primary);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px var(--cs2-orange-glow),
+        -1px -1px 0 rgba(0, 0, 0, 0.8),
+        1px 1px 0 rgba(255, 255, 255, 0.1);
+    font-family: var(--cs2-font-tactical);
+    letter-spacing: var(--cs2-letter-spacing-tactical);
+    z-index: 1000;
+    background: var(--cs2-bg-tertiary);
+    padding: 12px 32px;
+    border-radius: 4px;
+    border: 2px solid var(--cs2-metal-aluminum);
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(0, 0, 0, 0.8),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.05);
+    position: relative;
+}
+
+.cs-timer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 3px,
+            rgba(0, 0, 0, 0.1) 3px,
+            rgba(0, 0, 0, 0.1) 4px
+        );
+    border-radius: 4px;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+.cs-timer.urgent {
+    color: var(--cs2-red);
+    animation: pulseUrgent 0.5s infinite;
+    border-color: var(--cs2-red);
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.9),
+        0 0 30px var(--cs2-red),
+        inset 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes pulseUrgent {
+    0%, 100% { 
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+    }
+    50% { 
+        opacity: 0.7;
+        transform: translateX(-50%) scale(1.02);
+    }
+}
+
+/* ==================== 돈 표시 ==================== */
+.cs-money {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    font-size: 32px;
+    font-weight: var(--cs2-font-weight-primary);
+    color: var(--cs2-gold);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 8px var(--cs2-gold-glow),
+        -1px -1px 0 rgba(0, 0, 0, 0.8),
+        1px 1px 0 rgba(255, 255, 255, 0.2);
+    font-family: var(--cs2-font-primary);
+    z-index: 1000;
+    background: var(--cs2-bg-dark);
+    padding: 10px 20px;
+    border-radius: 2px;
+    border: 3px solid var(--cs2-gold);
+    border-left: 5px solid var(--cs2-gold);
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(0, 0, 0, 0.8),
+        0 0 15px var(--cs2-gold-glow);
+    position: relative;
+}
+
+.cs-money::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 215, 0, 0.1) 50%,
+        transparent 100%);
+    animation: metalShine 3s infinite;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+/* ==================== 라운드 정보 ==================== */
+.cs-round-info {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 1000;
+    font-family: var(--cs2-font-primary);
+}
+
+.cs-team-score {
+    font-size: 36px;
+    font-weight: var(--cs2-font-weight-display);
+    padding: 12px 24px;
+    border-radius: 2px;
+    min-width: 60px;
+    text-align: center;
+    text-transform: var(--cs2-text-transform-display);
+    letter-spacing: 1px;
+    border: 2px solid;
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+.cs-t-score {
+    background: var(--cs2-t-bg);
+    color: var(--cs2-text-primary);
+    border-color: var(--cs2-t-border);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px var(--cs2-orange-glow);
+}
+
+.cs-t-score::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--cs2-t-bg);
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+}
+
+.cs-ct-score {
+    background: var(--cs2-ct-bg);
+    color: var(--cs2-text-primary);
+    border-color: var(--cs2-ct-border);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px rgba(77, 121, 164, 0.6);
+}
+
+.cs-round-number {
+    font-size: 24px;
+    color: var(--cs2-text-primary);
+    background: var(--cs2-bg-dark);
+    padding: 8px 16px;
+    border-radius: 2px;
+    border: 1px solid var(--cs2-metal-steel);
+    font-weight: var(--cs2-font-weight-tactical);
+    font-family: var(--cs2-font-tactical);
+    box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ==================== 폭탄 타이머 ==================== */
+.cs-bomb-timer {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 56px;
+    font-weight: var(--cs2-font-weight-tactical);
+    color: var(--cs2-green);
+    text-shadow: 
+        0 0 20px var(--cs2-green),
+        0 0 40px var(--cs2-green),
+        2px 2px 4px rgba(0, 0, 0, 1);
+    font-family: var(--cs2-font-tactical);
+    letter-spacing: var(--cs2-letter-spacing-tactical);
+    z-index: 1001;
+    background: var(--cs2-bg-dark);
+    padding: 16px 40px;
+    border-radius: 4px;
+    border: 3px solid var(--cs2-green);
+    box-shadow: 
+        0 4px 30px rgba(0, 0, 0, 0.95),
+        0 0 40px var(--cs2-green-glow),
+        inset 0 2px 4px rgba(0, 0, 0, 0.9);
+    animation: bombPulse 1s infinite;
+    position: relative;
+}
+
+.cs-bomb-timer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 255, 102, 0.1) 2px,
+            rgba(0, 255, 102, 0.1) 4px
+        );
+    border-radius: 4px;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+@keyframes bombPulse {
+    0%, 100% { 
+        box-shadow: 
+            0 4px 30px rgba(0, 0, 0, 0.95),
+            0 0 40px var(--cs2-green-glow),
+            inset 0 2px 4px rgba(0, 0, 0, 0.9);
+        transform: translateX(-50%) scale(1);
+    }
+    50% { 
+        box-shadow: 
+            0 4px 30px rgba(0, 0, 0, 0.95),
+            0 0 60px var(--cs2-green-glow),
+            inset 0 2px 4px rgba(0, 0, 0, 0.9);
+        transform: translateX(-50%) scale(1.05);
+    }
+}
+
+/* ==================== 해체 진행 바 ==================== */
+.cs-defuse-progress {
+    position: fixed;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    z-index: 1001;
+    background: var(--cs2-bg-dark);
+    padding: 20px;
+    border-radius: 4px;
+    border: 2px solid var(--cs2-green);
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.9),
+        0 0 20px var(--cs2-green-glow),
+        inset 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.cs-defuse-text {
+    color: var(--cs2-green);
+    font-size: 24px;
+    font-weight: var(--cs2-font-weight-primary);
+    text-align: center;
+    margin-bottom: 10px;
+    font-family: var(--cs2-font-primary);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px var(--cs2-green-glow);
+}
+
+.cs-defuse-bar {
+    width: 100%;
+    height: 30px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 2px solid var(--cs2-green);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+.cs-defuse-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 5px,
+        rgba(0, 255, 102, 0.2) 5px,
+        rgba(0, 255, 102, 0.2) 10px
+    );
+    pointer-events: none;
+}
+
+.cs-defuse-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cs2-green), #00cc00);
+    transition: width 0.1s linear;
+    box-shadow: 
+        0 0 10px var(--cs2-green-glow),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+.cs-defuse-kit {
+    color: var(--cs2-gold);
+    font-size: 18px;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: var(--cs2-font-weight-primary);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 8px var(--cs2-gold-glow);
+}
+
+/* ==================== 킬 피드 ==================== */
+.cs-kill-feed {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    width: 400px;
+    z-index: 1000;
+    font-family: var(--cs2-font-primary);
+}
+
+.cs-kill-entry {
+    background: var(--cs2-bg-dark);
+    padding: 8px 12px;
+    margin-bottom: 5px;
+    border-radius: 2px;
+    border-left: 4px solid var(--cs2-text-primary);
+    color: var(--cs2-text-primary);
+    font-size: 14px;
+    font-weight: var(--cs2-font-weight-primary);
+    animation: slideIn 0.3s ease-out;
+    opacity: 1;
+    transition: opacity 0.5s;
+    box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    position: relative;
+}
+
+.cs-kill-entry::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 255, 255, 0.02) 3px,
+        rgba(255, 255, 255, 0.02) 4px
+    );
+    border-radius: 2px;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+.cs-kill-entry.fade-out {
+    opacity: 0;
+}
+
+.cs-kill-entry.headshot {
+    border-left-color: var(--cs2-gold);
+    background: rgba(255, 215, 0, 0.15);
+    box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.7),
+        0 0 15px var(--cs2-gold-glow),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.cs-killer {
+    font-weight: var(--cs2-font-weight-primary);
+}
+
+.cs-team-t {
+    color: var(--cs2-t-color);
+    text-shadow: 0 0 5px var(--cs2-orange-glow);
+}
+
+.cs-team-ct {
+    color: var(--cs2-ct-color);
+    text-shadow: 0 0 5px rgba(77, 121, 164, 0.6);
+}
+
+.cs-headshot-icon {
+    margin: 0 5px;
+    font-size: 16px;
+    filter: drop-shadow(0 0 3px var(--cs2-gold));
+}
+
+.cs-victim {
+    color: var(--cs2-text-secondary);
+}
+
+.cs-weapon {
+    color: var(--cs2-text-muted);
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ==================== 구매 메뉴 ==================== */
+.cs-buy-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--cs2-bg-dark);
+    z-index: 10000;
+    overflow-y: auto;
+    font-family: var(--cs2-font-primary);
+    position: relative;
+}
+
+.cs-buy-menu::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 10px,
+            rgba(255, 255, 255, 0.01) 10px,
+            rgba(255, 255, 255, 0.01) 11px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 10px,
+            rgba(255, 255, 255, 0.01) 10px,
+            rgba(255, 255, 255, 0.01) 11px
+        );
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    z-index: 1;
+}
+
+.cs-buy-menu-content {
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.cs-buy-category {
+    margin-bottom: 40px;
+}
+
+.cs-buy-category h3 {
+    color: var(--cs2-gold);
+    font-size: 28px;
+    font-weight: var(--cs2-font-weight-display);
+    margin-bottom: 15px;
+    text-transform: var(--cs2-text-transform-display);
+    border-bottom: 2px solid var(--cs2-gold);
+    padding-bottom: 5px;
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px var(--cs2-gold-glow);
+    font-family: var(--cs2-font-display);
+    letter-spacing: 1px;
+}
+
+.cs-buy-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.cs-buy-item {
+    background: var(--cs2-bg-tertiary);
+    border: 2px solid var(--cs2-metal-steel);
+    border-radius: 4px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--cs2-text-primary);
+    text-align: center;
+    box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+.cs-buy-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 5px,
+        rgba(255, 255, 255, 0.02) 5px,
+        rgba(255, 255, 255, 0.02) 6px
+    );
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.cs-buy-item:hover {
+    background: var(--cs2-bg-secondary);
+    border-color: var(--cs2-gold);
+    transform: translateY(-2px);
+    box-shadow: 
+        0 5px 20px rgba(0, 0, 0, 0.8),
+        0 0 20px var(--cs2-gold-glow),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.cs-buy-item:hover::before {
+    opacity: 1;
+}
+
+.cs-buy-item.selected {
+    background: rgba(255, 107, 53, 0.2);
+    border-color: var(--cs2-orange);
+    box-shadow: 
+        0 5px 20px rgba(0, 0, 0, 0.8),
+        0 0 25px var(--cs2-orange-glow),
+        inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.cs-buy-item-name {
+    font-size: 18px;
+    font-weight: var(--cs2-font-weight-primary);
+    margin-bottom: 8px;
+    color: var(--cs2-text-primary);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.cs-buy-item-price {
+    font-size: 24px;
+    color: var(--cs2-gold);
+    font-weight: var(--cs2-font-weight-primary);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 8px var(--cs2-gold-glow);
+}
+
+/* ==================== 관전 HUD ==================== */
+.cs-spectator-hud {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--cs2-bg-dark);
+    padding: 30px 50px;
+    border-radius: 4px;
+    border: 3px solid var(--cs2-metal-aluminum);
+    z-index: 2000;
+    text-align: center;
+    color: var(--cs2-text-primary);
+    font-family: var(--cs2-font-primary);
+    box-shadow: 
+        0 4px 30px rgba(0, 0, 0, 0.95),
+        inset 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.cs-spectator-info {
+    font-size: 32px;
+    font-weight: var(--cs2-font-weight-display);
+    margin-bottom: 15px;
+    text-transform: var(--cs2-text-transform-display);
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 1),
+        0 0 10px var(--cs2-orange-glow);
+}
+
+.cs-spectator-stats {
+    font-size: 24px;
+    color: var(--cs2-text-secondary);
+    margin-top: 10px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ==================== CS 스타일 크로스헤어 ==================== */
+#crosshair {
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    box-shadow: 
+        0 0 10px rgba(255, 255, 255, 0.5),
+        0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+}
+
+#crosshair::before {
+    width: 2px;
+    height: 10px;
+    left: 50%;
+    top: -12px;
+    transform: translateX(-50%);
+}
+
+#crosshair::after {
+    width: 10px;
+    height: 2px;
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* ==================== 반응형 ==================== */
+@media (max-width: 768px) {
+    .cs-timer {
+        font-size: 32px;
+        padding: 8px 20px;
+    }
+    
+    .cs-money {
+        font-size: 24px;
+        bottom: 80px;
+    }
+    
+    .cs-buy-items {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
