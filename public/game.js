@@ -831,6 +831,19 @@ function initNetwork() {
     socket.on('playerId', (id) => {
         myPlayerId = id;
         console.log('내 플레이어 ID:', myPlayerId);
+        
+        // 이름 입력 모달 표시
+        if (typeof showNameInput === 'function') {
+            showNameInput((name) => {
+                // 이름 저장
+                localStorage.setItem('playerName', name);
+                
+                // 서버에 이름 전송
+                if (socket && typeof socket.emit === 'function') {
+                    socket.emit('setName', name);
+                }
+            });
+        }
     });
     
     socket.on('gameState', (state) => {
@@ -1010,6 +1023,19 @@ function initNetwork() {
     
     socket.on('playerLeft', (playerId) => {
         removePlayer(playerId);
+        // 최적화 스케줄러에서도 제거
+        if (typeof removePlayerOptimized === 'function') {
+            removePlayerOptimized(playerId);
+        }
+    });
+    
+    // 플레이어 이름 변경
+    socket.on('playerNameChanged', (data) => {
+        if (players[data.id]) {
+            players[data.id].name = data.name;
+            // 플레이어 메시 이름 태그 업데이트
+            updatePlayerNameTag(data.id, data.name);
+        }
     });
     
     socket.on('playerMoved', (data) => {
@@ -1371,6 +1397,7 @@ function addPlayer(playerData) {
     players[playerData.id] = {
         id: playerData.id,
         mesh: group,
+        nameSprite: sprite, // 이름 태그 스프라이트 저장
         health: playerData.health || 100,
         targetPosition: new THREE.Vector3(
             playerData.position.x,
@@ -1380,6 +1407,34 @@ function addPlayer(playerData) {
         targetRotation: playerData.rotation?.y || 0,
         name: playerData.name || playerData.id
     };
+}
+
+// 플레이어 이름 태그 업데이트
+function updatePlayerNameTag(playerId, newName) {
+    const player = players[playerId];
+    if (!player || !player.nameSprite) return;
+    
+    // 새 캔버스로 이름 태그 재생성
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    canvas.width = 256;
+    canvas.height = 64;
+    context.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    context.fillRect(0, 0, 256, 64);
+    context.fillStyle = 'white';
+    context.font = '32px Arial';
+    context.textAlign = 'center';
+    context.fillText(newName, 128, 42);
+    
+    // 기존 텍스처 업데이트
+    if (player.nameSprite.material.map) {
+        player.nameSprite.material.map.dispose();
+    }
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    player.nameSprite.material.map = texture;
+    player.nameSprite.material.needsUpdate = true;
+    player.name = newName;
 }
 
 function removePlayer(playerId) {
@@ -2281,18 +2336,27 @@ function updatePlayerMovement(deltaTime) {
         ClientPrediction.predictedRotation = camera.quaternion.clone();
     }
     
-    // 서버에 위치 전송 (제한적 빈도로)
+    // 서버에 위치 전송 (최적화된 빈도)
     const now = Date.now();
-    if (now - lastNetworkUpdate > 50 && socket) { // 20Hz
+    const updateInterval = 50; // 20Hz (기본값, 필요시 동적 조정)
+    if (now - lastNetworkUpdate > updateInterval && socket) {
         lastNetworkUpdate = now;
         
         euler.setFromQuaternion(camera.quaternion);
+        
+        // 위치 데이터 압축 (있는 경우)
+        let positionData = {
+            x: camera.position.x,
+            y: camera.position.y - 1.8,
+            z: camera.position.z
+        };
+        
+        if (typeof compressPosition === 'function' && NetworkOptimization?.compression?.enabled) {
+            positionData = compressPosition(positionData);
+        }
+        
         socket.emit('playerMove', {
-            position: {
-                x: camera.position.x,
-                y: camera.position.y - 1.8,
-                z: camera.position.z
-            },
+            position: positionData,
             rotation: {
                 x: 0,
                 y: euler.y,
@@ -2372,6 +2436,12 @@ function updateBullets(deltaTime) {
 }
 
 function updateOtherPlayers(deltaTime) {
+    // 최적화된 멀티플레이어 시스템 사용 (있는 경우)
+    if (typeof updateOtherPlayersOptimized === 'function') {
+        updateOtherPlayersOptimized(deltaTime);
+        return;
+    }
+    
     // 향상된 멀티플레이어 시스템 사용 (있는 경우)
     if (typeof updateOtherPlayersEnhanced === 'function') {
         updateOtherPlayersEnhanced(deltaTime);

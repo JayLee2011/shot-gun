@@ -382,8 +382,8 @@ const gameState = {
     defuseStartTime: null
   },
   bombSites: {
-    A: { position: { x: 80, y: 0, z: -80 }, radius: 8 },
-    B: { position: { x: -80, y: 0, z: 80 }, radius: 8 }
+    A: { position: { x: 100, y: 0, z: -100 }, radius: 20 },
+    B: { position: { x: -100, y: 0, z: 100 }, radius: 20 }
   }
 };
 
@@ -392,119 +392,335 @@ function initMap() {
   const obstacles = [];
   const mapSize = GAME_CONFIG.MAP_SIZE || 400; // 고퀄리티 맵을 위한 큰 크기
   
-  // ==================== CS 스타일 맵 구조 ====================
-  // A 사이트 (테러리스트 스폰 근처)
+  // ==================== CS 스타일 전술 맵: "DUST_STRATEGIC" ====================
+  
+  // ==================== A 사이트 복합 구조 ====================
+  // A 사이트 메인 플랫폼
   obstacles.push({
     type: 'box',
-    position: { x: 80, y: 5, z: -80 },
-    size: { width: 30, height: 10, depth: 30 },
+    position: { x: 100, y: 3, z: -100 },
+    size: { width: 40, height: 6, depth: 40 },
     structType: 'bomb_site',
     site: 'A'
   });
   
-  // A 사이트 엄폐물
+  // A 사이트 천장 덮개
   obstacles.push({
     type: 'box',
-    position: { x: 95, y: 2, z: -95 },
-    size: { width: 8, height: 4, depth: 8 },
-    structType: 'cover'
-  });
-  obstacles.push({
-    type: 'box',
-    position: { x: 65, y: 2, z: -65 },
-    size: { width: 8, height: 4, depth: 8 },
-    structType: 'cover'
+    position: { x: 100, y: 12, z: -100 },
+    size: { width: 50, height: 2, depth: 50 },
+    structType: 'roof'
   });
   
-  // B 사이트 (카운터 테러리스트 스폰 근처)
+  // A 사이트 진입 통로 1 (T 스폰에서)
   obstacles.push({
     type: 'box',
-    position: { x: -80, y: 5, z: 80 },
-    size: { width: 30, height: 10, depth: 30 },
+    position: { x: 130, y: 5, z: -80 },
+    size: { width: 6, height: 10, depth: 25 },
+    structType: 'corridor'
+  });
+  
+  // A 사이트 진입 통로 2 (중앙에서)
+  obstacles.push({
+    type: 'box',
+    position: { x: 70, y: 5, z: -100 },
+    size: { width: 25, height: 10, depth: 6 },
+    structType: 'corridor'
+  });
+  
+  // A 사이트 진입 통로 3 (장거리)
+  obstacles.push({
+    type: 'box',
+    position: { x: 100, y: 5, z: -130 },
+    size: { width: 25, height: 10, depth: 6 },
+    structType: 'corridor'
+  });
+  
+  // A 사이트 엄폐물 박스들
+  const aSiteCovers = [
+    { x: 115, z: -85, size: 8 },
+    { x: 85, z: -115, size: 6 },
+    { x: 110, z: -110, size: 5 },
+    { x: 90, z: -90, size: 7 }
+  ];
+  aSiteCovers.forEach(cover => {
+    obstacles.push({
+      type: 'box',
+      position: { x: cover.x, y: 3, z: cover.z },
+      size: { width: cover.size, height: 6, depth: cover.size },
+      structType: 'cover'
+    });
+  });
+  
+  // A 사이트 2층 관찰대
+  obstacles.push({
+    type: 'box',
+    position: { x: 120, y: 11, z: -120 },
+    size: { width: 8, height: 12, depth: 8 },
+    structType: 'sniper_tower'
+  });
+  
+  // A 사이트 계단
+  for (let i = 0; i < 10; i++) {
+    obstacles.push({
+      type: 'box',
+      position: { x: 85 + i * 1.5, y: 1 + i * 0.3, z: -115 },
+      size: { width: 10 - i * 0.3, height: 0.6, depth: 3 },
+      structType: 'stair',
+      rotation: { y: 0 }
+    });
+  }
+  
+  // ==================== B 사이트 복합 구조 ====================
+  // B 사이트 메인 플랫폼
+  obstacles.push({
+    type: 'box',
+    position: { x: -100, y: 3, z: 100 },
+    size: { width: 40, height: 6, depth: 40 },
     structType: 'bomb_site',
     site: 'B'
   });
   
-  // B 사이트 엄폐물
+  // B 사이트 천장 덮개
   obstacles.push({
     type: 'box',
-    position: { x: -95, y: 2, z: 95 },
-    size: { width: 8, height: 4, depth: 8 },
-    structType: 'cover'
-  });
-  obstacles.push({
-    type: 'box',
-    position: { x: -65, y: 2, z: 65 },
-    size: { width: 8, height: 4, depth: 8 },
-    structType: 'cover'
+    position: { x: -100, y: 12, z: 100 },
+    size: { width: 50, height: 2, depth: 50 },
+    structType: 'roof'
   });
   
-  // 중앙 연결 지역
+  // B 사이트 진입 통로 1 (CT 스폰에서)
   obstacles.push({
     type: 'box',
-    position: { x: 0, y: 7.5, z: 0 },
-    size: { width: 25, height: 15, depth: 25 },
+    position: { x: -130, y: 5, z: 80 },
+    size: { width: 6, height: 10, depth: 25 },
+    structType: 'corridor'
+  });
+  
+  // B 사이트 진입 통로 2 (중앙에서)
+  obstacles.push({
+    type: 'box',
+    position: { x: -70, y: 5, z: 100 },
+    size: { width: 25, height: 10, depth: 6 },
+    structType: 'corridor'
+  });
+  
+  // B 사이트 진입 통로 3 (장거리)
+  obstacles.push({
+    type: 'box',
+    position: { x: -100, y: 5, z: 130 },
+    size: { width: 25, height: 10, depth: 6 },
+    structType: 'corridor'
+  });
+  
+  // B 사이트 엄폐물 박스들
+  const bSiteCovers = [
+    { x: -115, z: 85, size: 8 },
+    { x: -85, z: 115, size: 6 },
+    { x: -110, z: 110, size: 5 },
+    { x: -90, z: 90, size: 7 }
+  ];
+  bSiteCovers.forEach(cover => {
+    obstacles.push({
+      type: 'box',
+      position: { x: cover.x, y: 3, z: cover.z },
+      size: { width: cover.size, height: 6, depth: cover.size },
+      structType: 'cover'
+    });
+  });
+  
+  // B 사이트 2층 관찰대
+  obstacles.push({
+    type: 'box',
+    position: { x: -120, y: 11, z: 120 },
+    size: { width: 8, height: 12, depth: 8 },
+    structType: 'sniper_tower'
+  });
+  
+  // B 사이트 계단
+  for (let i = 0; i < 10; i++) {
+    obstacles.push({
+      type: 'box',
+      position: { x: -85 - i * 1.5, y: 1 + i * 0.3, z: 115 },
+      size: { width: 10 - i * 0.3, height: 0.6, depth: 3 },
+      structType: 'stair',
+      rotation: { y: Math.PI }
+    });
+  }
+  
+  // ==================== 중앙 미드 영역 ====================
+  // 중앙 메인 건물
+  obstacles.push({
+    type: 'box',
+    position: { x: 0, y: 8, z: 0 },
+    size: { width: 30, height: 16, depth: 30 },
     structType: 'mid'
   });
   
-  // 중앙 연결 통로 (4방향)
-  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => {
-    obstacles.push({
-      type: 'box',
-      position: { x: dx * 35, y: 5, z: dz * 35 },
-      size: { width: 10, height: 10, depth: 10 },
-      structType: 'bridge'
-    });
-  });
-  
-  // ==================== 전략적 포인트 건물들 ====================
-  // 북쪽 기지
+  // 중앙 건물 2층
   obstacles.push({
     type: 'box',
-    position: { x: 0, y: 12.5, z: -120 },
-    size: { width: 35, height: 25, depth: 35 },
-    structType: 'base'
+    position: { x: 0, y: 17, z: 0 },
+    size: { width: 25, height: 2, depth: 25 },
+    structType: 'mid_roof'
   });
   
-  // 남쪽 기지
+  // 중앙에서 A 사이트로 가는 통로
   obstacles.push({
     type: 'box',
-    position: { x: 0, y: 12.5, z: 120 },
-    size: { width: 35, height: 25, depth: 35 },
-    structType: 'base'
+    position: { x: 40, y: 5, z: -30 },
+    size: { width: 8, height: 10, depth: 40 },
+    structType: 'corridor'
   });
   
-  // 동쪽 기지
+  // 중앙에서 B 사이트로 가는 통로
   obstacles.push({
     type: 'box',
-    position: { x: 120, y: 12.5, z: 0 },
-    size: { width: 35, height: 25, depth: 35 },
-    structType: 'base'
+    position: { x: -40, y: 5, z: 30 },
+    size: { width: 8, height: 10, depth: 40 },
+    structType: 'corridor'
   });
   
-  // 서쪽 기지
+  // 중앙 좌우 통로
   obstacles.push({
     type: 'box',
-    position: { x: -120, y: 12.5, z: 0 },
-    size: { width: 35, height: 25, depth: 35 },
-    structType: 'base'
+    position: { x: 30, y: 5, z: 40 },
+    size: { width: 40, height: 10, depth: 8 },
+    structType: 'corridor'
+  });
+  obstacles.push({
+    type: 'box',
+    position: { x: -30, y: 5, z: -40 },
+    size: { width: 40, height: 10, depth: 8 },
+    structType: 'corridor'
   });
   
-  // ==================== 코너 타워들 (저격 포인트) ====================
-  const corners = [
-    { x: 160, z: 160 },
-    { x: -160, z: 160 },
-    { x: 160, z: -160 },
-    { x: -160, z: -160 }
+  // 중앙 계단들 (4방향)
+  const midStairs = [
+    { x: 15, z: 15, rot: Math.PI / 4 },
+    { x: -15, z: 15, rot: -Math.PI / 4 },
+    { x: 15, z: -15, rot: -Math.PI / 4 },
+    { x: -15, z: -15, rot: Math.PI / 4 }
   ];
+  midStairs.forEach(stair => {
+    for (let i = 0; i < 12; i++) {
+      obstacles.push({
+        type: 'box',
+        position: { 
+          x: stair.x + Math.cos(stair.rot) * i * 1.2, 
+          y: 1 + i * 0.3, 
+          z: stair.z + Math.sin(stair.rot) * i * 1.2 
+        },
+        size: { width: 8 - i * 0.3, height: 0.6, depth: 3 },
+        structType: 'stair',
+        rotation: { y: stair.rot }
+      });
+    }
+  });
   
-  corners.forEach(corner => {
+  // 중앙 엄폐물
+  for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 3) {
+    const radius = 25;
     obstacles.push({
       type: 'box',
-      position: { x: corner.x, y: 17.5, z: corner.z },
-      size: { width: 12, height: 35, depth: 12 },
-      structType: 'sniper_tower'
+      position: { 
+        x: Math.cos(angle) * radius, 
+        y: 2, 
+        z: Math.sin(angle) * radius 
+      },
+      size: { width: 4, height: 4, depth: 4 },
+      structType: 'cover'
     });
+  }
+  
+  // ==================== 스폰 지점 건물들 ====================
+  // T 스폰 건물 (동쪽)
+  obstacles.push({
+    type: 'box',
+    position: { x: 150, y: 10, z: 0 },
+    size: { width: 40, height: 20, depth: 40 },
+    structType: 'base'
+  });
+  
+  // T 스폰 건물 2층
+  obstacles.push({
+    type: 'box',
+    position: { x: 150, y: 22, z: 0 },
+    size: { width: 35, height: 2, depth: 35 },
+    structType: 'roof'
+  });
+  
+  // CT 스폰 건물 (서쪽)
+  obstacles.push({
+    type: 'box',
+    position: { x: -150, y: 10, z: 0 },
+    size: { width: 40, height: 20, depth: 40 },
+    structType: 'base'
+  });
+  
+  // CT 스폰 건물 2층
+  obstacles.push({
+    type: 'box',
+    position: { x: -150, y: 22, z: 0 },
+    size: { width: 35, height: 2, depth: 35 },
+    structType: 'roof'
+  });
+  
+  // 스폰에서 중앙으로 가는 통로들
+  obstacles.push({
+    type: 'box',
+    position: { x: 120, y: 5, z: 0 },
+    size: { width: 30, height: 10, depth: 8 },
+    structType: 'corridor'
+  });
+  obstacles.push({
+    type: 'box',
+    position: { x: -120, y: 5, z: 0 },
+    size: { width: 30, height: 10, depth: 8 },
+    structType: 'corridor'
+  });
+  
+  // ==================== 전략적 저격 포인트 ====================
+  // A 사이트 근처 저격 타워
+  obstacles.push({
+    type: 'cylinder',
+    position: { x: 140, y: 15, z: -140 },
+    size: { radius: 3, height: 30 },
+    structType: 'sniper_tower'
+  });
+  obstacles.push({
+    type: 'box',
+    position: { x: 140, y: 32, z: -140 },
+    size: { width: 10, height: 1, depth: 10 },
+    structType: 'sniper_platform'
+  });
+  
+  // B 사이트 근처 저격 타워
+  obstacles.push({
+    type: 'cylinder',
+    position: { x: -140, y: 15, z: 140 },
+    size: { radius: 3, height: 30 },
+    structType: 'sniper_tower'
+  });
+  obstacles.push({
+    type: 'box',
+    position: { x: -140, y: 32, z: 140 },
+    size: { width: 10, height: 1, depth: 10 },
+    structType: 'sniper_platform'
+  });
+  
+  // 중앙 근처 저격 포인트
+  obstacles.push({
+    type: 'box',
+    position: { x: 60, y: 20, z: 60 },
+    size: { width: 8, height: 20, depth: 8 },
+    structType: 'sniper_tower'
+  });
+  obstacles.push({
+    type: 'box',
+    position: { x: -60, y: 20, z: -60 },
+    size: { width: 8, height: 20, depth: 8 },
+    structType: 'sniper_tower'
   });
   
   // ==================== 엄폐물 벽들 ====================
@@ -621,8 +837,48 @@ function initMap() {
     }
   });
   
+  // ==================== 복도 및 통로 구조 ====================
+  // A에서 중앙으로 가는 긴 통로
+  for (let i = 0; i < 8; i++) {
+    obstacles.push({
+      type: 'box',
+      position: { x: 50 + i * 10, y: 5, z: -50 },
+      size: { width: 8, height: 10, depth: 8 },
+      structType: 'corridor_wall'
+    });
+  }
+  
+  // B에서 중앙으로 가는 긴 통로
+  for (let i = 0; i < 8; i++) {
+    obstacles.push({
+      type: 'box',
+      position: { x: -50 - i * 10, y: 5, z: 50 },
+      size: { width: 8, height: 10, depth: 8 },
+      structType: 'corridor_wall'
+    });
+  }
+  
+  // 사이드 통로들
+  const sideCorridors = [
+    { start: { x: 0, z: 50 }, end: { x: 50, z: 0 }, count: 10 },
+    { start: { x: 0, z: -50 }, end: { x: -50, z: 0 }, count: 10 }
+  ];
+  sideCorridors.forEach(corridor => {
+    for (let i = 0; i < corridor.count; i++) {
+      const t = i / (corridor.count - 1);
+      const x = corridor.start.x + (corridor.end.x - corridor.start.x) * t;
+      const z = corridor.start.z + (corridor.end.z - corridor.start.z) * t;
+      obstacles.push({
+        type: 'box',
+        position: { x: x, y: 4, z: z },
+        size: { width: 5, height: 8, depth: 5 },
+        structType: 'corridor_wall'
+      });
+    }
+  });
+  
   // ==================== 작은 박스/배럴 (엄폐물) ====================
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 100; i++) {
     const angle = Math.random() * Math.PI * 2;
     const radius = 30 + Math.random() * 170;
     const x = Math.cos(angle) * radius;
@@ -722,7 +978,9 @@ function initMap() {
     });
   });
   
-  console.log(`🗺️  고퀄리티 전투 맵 생성 완료: ${obstacles.length}개의 구조물`);
+  console.log(`🗺️  고퀄리티 전술 맵 "DUST_STRATEGIC" 생성 완료: ${obstacles.length}개의 구조물`);
+  console.log(`📍 A 사이트 위치: (100, -100), B 사이트 위치: (-100, 100)`);
+  console.log(`🎯 전략적 포인트: 중앙 미드, 저격 타워, 복도, 계단 구조물, 지하 터널 포함`);
   
   return obstacles;
 }
@@ -848,6 +1106,7 @@ const TICK_DELTA = 1000 / TICK_RATE;
 
 setInterval(() => {
   const now = Date.now();
+  snapshotCounter++;
   
   // 플레이어 물리 업데이트
   Object.values(gameState.players).forEach(player => {
@@ -1435,11 +1694,16 @@ io.on('connection', (socket) => {
   // 이름 설정
   socket.on('setName', (name) => {
     if (gameState.players[playerId]) {
-      gameState.players[playerId].name = name.substring(0, 20);
-      socket.broadcast.emit('playerNameChanged', {
-        id: playerId,
-        name: gameState.players[playerId].name
-      });
+      const cleanName = name.substring(0, 20).trim();
+      if (cleanName.length > 0) {
+        gameState.players[playerId].name = cleanName;
+        // 모든 클라이언트에게 이름 변경 알림
+        io.emit('playerNameChanged', {
+          id: playerId,
+          name: cleanName
+        });
+        console.log(`플레이어 ${playerId} 이름 설정: ${cleanName}`);
+      }
     }
   });
   
@@ -1463,6 +1727,10 @@ io.on('connection', (socket) => {
   });
   
   // 플레이어 이동
+  // 플레이어 위치 업데이트 최적화 (중요도 기반)
+  let lastBroadcastTime = {};
+  const BROADCAST_INTERVAL = 50; // 20Hz (최적화)
+  
   socket.on('playerMove', (data) => {
     if (!gameState.players[playerId] || gameState.players[playerId].health <= 0) return;
     
@@ -1495,21 +1763,27 @@ io.on('connection', (socket) => {
     player.rotation.y = data.rotation.y;
     player.onGround = data.onGround;
     
-    // 향상된 브로드캐스트: 타임스탬프 포함
-    socket.broadcast.emit('playerMoved', {
-      id: playerId,
-      position: player.position,
-      rotation: player.rotation,
-      velocity: player.velocity,
-      timestamp: Date.now()
-    });
-    
-    // 클라이언트에게 자신의 위치 확인 전송 (서버 권한)
-    socket.emit('playerPositionConfirmed', {
-      position: player.position,
-      rotation: player.rotation,
-      timestamp: Date.now()
-    });
+    // 최적화: 브로드캐스트 빈도 제한
+    const now = Date.now();
+    if (!lastBroadcastTime[playerId] || now - lastBroadcastTime[playerId] >= BROADCAST_INTERVAL) {
+      lastBroadcastTime[playerId] = now;
+      
+      // 향상된 브로드캐스트: 타임스탬프 포함
+      socket.broadcast.emit('playerMoved', {
+        id: playerId,
+        position: player.position,
+        rotation: player.rotation,
+        velocity: player.velocity,
+        timestamp: now
+      });
+      
+      // 클라이언트에게 자신의 위치 확인 전송 (서버 권한)
+      socket.emit('playerPositionConfirmed', {
+        position: player.position,
+        rotation: player.rotation,
+        timestamp: now
+      });
+    }
   });
   
   // 점프
@@ -1867,8 +2141,9 @@ io.on('connection', (socket) => {
   });
 });
 
-// 스코어보드 업데이트
+// 스코어보드 업데이트 (최적화: 낮은 빈도)
 setInterval(() => {
+  // 중요 정보만 전송 (최적화)
   const scoreboard = Object.values(gameState.players)
     .map(p => ({
       id: p.id,
@@ -1884,7 +2159,7 @@ setInterval(() => {
   
   io.emit('scoreboard', scoreboard);
   io.emit('teamScores', gameState.scores);
-}, 1000);
+}, 2000); // 2초마다 업데이트 (최적화)
 
 // ==================== 관리자 API ====================
 // 관리자 인증 미들웨어
